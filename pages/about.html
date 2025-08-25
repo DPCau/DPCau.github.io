@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <script>
+        // 在页面加载前就检查并应用主题，避免闪烁
+        (function() {
+            // 检查localStorage中的主题偏好
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            // 设置初始主题类
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+            } else if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            } else {
+                // auto模式或没有保存的主题时，根据系统设置应用主题
+                if (prefersDark) {
+                    document.documentElement.classList.add('dark-theme');
+                } else {
+                    document.documentElement.classList.add('light-theme');
+                }
+            }
+        })();
+    </script>
+    <script>
+        // 定义语言资源
+        const translations = {
+            'zh': {
+                'page_title': '关于',
+                'contact_title': '联系方式',
+                'email_text': '邮箱：',
+                'copy_btn': '复制',
+                'copied_btn': '已复制！',
+                'github_title': 'github主页',
+                'github_text': 'GitHub：',
+                'back_link': '返回',
+                'theme_toggle_label': '切换主题',
+                'language_zh': '简体中文',
+                'language_zh_tw': '繁體中文',
+                'language_en': 'English',
+                'auto_language': '自动'
+            },
+            'zh-tw': {
+                'page_title': '關於',
+                'contact_title': '聯繫方式',
+                'email_text': '郵箱：',
+                'copy_btn': '複製',
+                'copied_btn': '已複製！',
+                'github_title': 'github主頁',
+                'github_text': 'GitHub：',
+                'back_link': '返回',
+                'theme_toggle_label': '切換主題',
+                'language_zh': '簡體中文',
+                'language_zh_tw': '繁體中文',
+                'language_en': 'English',
+                'auto_language': '自動'
+            },
+            'en': {
+                'page_title': 'About',
+                'contact_title': 'Contact',
+                'email_text': 'Email: ',
+                'copy_btn': 'Copy',
+                'copied_btn': 'Copied!',
+                'github_title': 'GitHub Page',
+                'github_text': 'GitHub: ',
+                'back_link': 'Back',
+                'theme_toggle_label': 'Toggle Theme',
+                'language_zh': 'Simplified Chinese',
+                'language_zh_tw': 'Traditional Chinese',
+                'language_en': 'English',
+                'auto_language': 'Auto'
+            }
+        };
+        
+        // 系统语言偏好检测
+        function getSystemLanguage() {
+            // 获取浏览器的语言偏好
+            const browserLang = navigator.language || navigator.userLanguage;
+            
+            // 如果是中文相关的语言代码，返回相应的语言
+            if (browserLang.startsWith('zh')) {
+                // 检测是否是繁体中文
+                if (browserLang.includes('TW') || browserLang.includes('tw') || browserLang.includes('HK') || browserLang.includes('hk')) {
+                    return 'zh-tw';
+                } else {
+                    return 'zh';
+                }
+            }
+            
+            // 如果不是支持的语言，返回中文
+            return 'zh';
+        }
+        
+        // 获取当前语言设置
+        function getCurrentLanguage() {
+            const savedLang = localStorage.getItem('language');
+            
+            // 如果保存的是'auto'或没有保存，则使用系统语言
+            if (savedLang === 'auto' || !savedLang) {
+                return getSystemLanguage();
+            }
+            
+            return savedLang;
+        }
+        
+        // 调整语言选择下拉框宽度以匹配当前选中选项的宽度
+        function adjustLanguageSelectWidth() {
+            const select = document.getElementById('language-select');
+            const wrapper = select.parentElement;
+            
+            // 检查是否已经存在副本元素，如果不存在则创建
+            let copy = wrapper.querySelector('.language-select-copy');
+            if (!copy) {
+                copy = document.createElement('div');
+                copy.className = 'language-select-copy';
+                wrapper.appendChild(copy);
+            }
+            
+            // 获取当前选中选项的文本
+            const selectedText = select.options[select.selectedIndex].text;
+            
+            // 设置副本文本以测量宽度
+            copy.textContent = selectedText;
+            
+            // 测量副本元素的宽度并设置给下拉框
+            const width = copy.offsetWidth;
+            select.style.width = (width + 10) + 'px'; // 添加一些额外空间
+        }
+        
+        // 切换语言
+        function changeLanguage(lang) {
+            // 支持'auto'、'zh'、'zh-tw'和'en'四种选项
+            if (['auto', 'zh', 'zh-tw', 'en'].includes(lang)) {
+                localStorage.setItem('language', lang);
+                
+                // 如果是自动模式，获取系统语言
+                const currentLang = lang === 'auto' ? getSystemLanguage() : lang;
+                
+                applyTranslation(currentLang);
+                
+                // 更新语言下拉框的选中状态
+                const languageSelect = document.getElementById('language-select');
+                if (languageSelect) {
+                    languageSelect.value = lang;
+                    
+                    // 调整下拉框宽度以匹配新选中的选项
+                    adjustLanguageSelectWidth();
+                }
+                
+                // 移除或添加AI翻译标注（根据当前语言）
+                const existingNote = document.querySelector('div[style*="text-align: center"]');
+                if (existingNote) {
+                    existingNote.remove();
+                }
+                if (currentLang !== 'zh' && currentLang !== 'zh-tw') {
+                    addAITranslationNote();
+                }
+            }
+        }
+        
+        // 应用翻译
+        function applyTranslation(lang) {
+            // 更新页面标题
+            document.title = translations[lang]['page_title'];
+            
+            // 更新页面内容
+            document.getElementById('main-heading').textContent = translations[lang]['page_title'];
+            document.getElementById('contact-title-1').textContent = translations[lang]['contact_title'];
+            document.getElementById('email-text').textContent = translations[lang]['email_text'];
+            document.getElementById('github-title').textContent = translations[lang]['github_title'];
+            document.getElementById('github-text').textContent = translations[lang]['github_text'];
+            document.getElementById('back-link').textContent = translations[lang]['back_link'];
+            
+            // 更新按钮标签
+            document.getElementById('themeToggle').setAttribute('aria-label', translations[lang]['theme_toggle_label']);
+            document.getElementById('copy-email-btn').textContent = translations[lang]['copy_btn'];
+            
+            // 更新下拉选择框选项文本
+                const languageSelect = document.getElementById('language-select');
+                if (languageSelect) {
+                    // 获取系统语言显示名称
+                    const systemLang = getSystemLanguage();
+                    const systemLangName = systemLang === 'zh' ? translations[lang]['language_zh'] : 
+                                         systemLang === 'zh-tw' ? translations[lang]['language_zh_tw'] : 
+                                         translations[lang]['language_en'];
+                    
+                    // 更新自动选项的文本
+                    languageSelect.options[0].text = translations[lang]['auto_language'] + ' (' + systemLangName + ')';
+                    languageSelect.options[1].text = translations[lang]['language_zh'];
+                    languageSelect.options[2].text = translations[lang]['language_zh_tw'];
+                    languageSelect.options[3].text = translations[lang]['language_en'];
+                    // 保持当前选中的语言不变
+                    const currentValue = languageSelect.value;
+                    languageSelect.value = currentValue;
+                }
+        }
+    </script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于</title>
+    <script>
+        // 页面加载时初始化语言和主题显示
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化语言
+            const currentLang = getCurrentLanguage();
+            applyTranslation(currentLang);
+            
+            // 设置下拉框的选中项
+            // 如果是自动模式，则将下拉框设置为'auto'
+            const savedLang = localStorage.getItem('language');
+            document.getElementById('language-select').value = savedLang === 'auto' ? 'auto' : currentLang;
+            
+            // 调整下拉框宽度
+            adjustLanguageSelectWidth();
+            
+            // 初始化主题显示
+            initThemeDisplay();
+        });
+        
+        // 处理语言选择变化
+        function handleLanguageChange(lang) {
+            if (['auto', 'zh', 'zh-tw', 'en'].includes(lang)) {
+                changeLanguage(lang);
+            }
+        }
+    </script>
+    <style>
+        /* 定义CSS变量 */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --text-color: #333;
+            --container-bg: white;
+            --container-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --container-hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            --heading-color: #2c3e50;
+            --border-color: #3498db;
+            --border-hover-color: #2980b9;
+            --contact-title-color: #2c3e50;
+            --list-bullet-color: #3498db;
+            --copy-btn-bg: #3498db;
+            --copy-btn-hover: #2980b9;
+            --copy-btn-active: #1f6dad;
+            --copy-success: #2ecc71;
+            --back-btn-gradient: linear-gradient(90deg, #3498db, #2980b9);
+            --back-btn-hover-gradient: linear-gradient(90deg, #2980b9, #3498db);
+            --back-btn-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            --back-btn-hover-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+            --transition-speed: 0.3s;
+        }
+        
+        /* 暗黑模式变量 */
+        .dark-theme {
+            --bg-gradient: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            --text-color: #e0e0e0;
+            --container-bg: #2d2d2d;
+            --container-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --container-hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            --heading-color: #e0e0e0;
+            --border-color: #64b5f6;
+            --border-hover-color: #90caf9;
+            --contact-title-color: #e0e0e0;
+            --list-bullet-color: #64b5f6;
+            --copy-btn-bg: #1e88e5;
+            --copy-btn-hover: #1976d2;
+            --copy-btn-active: #1565c0;
+            --copy-success: #4caf50;
+            --back-btn-gradient: linear-gradient(90deg, #1e88e5, #1976d2);
+            --back-btn-hover-gradient: linear-gradient(90deg, #1976d2, #1e88e5);
+            --back-btn-shadow: 0 4px 10px rgba(30, 136, 229, 0.3);
+            --back-btn-hover-shadow: 0 6px 15px rgba(30, 136, 229, 0.4);
+        }
+        
+        /* 主题切换按钮 */
+        .theme-toggle {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            box-shadow: var(--container-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-speed);
+            z-index: 1000;
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        /* 语言切换下拉框 */
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+        
+        .language-select {
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 6px 35px 6px 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all var(--transition-speed);
+            box-shadow: var(--container-shadow);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 16px;
+            /* 默认宽度，将通过JavaScript动态调整 */
+            width: auto;
+            min-width: 120px;
+        }
+        
+        .language-select-wrapper {
+            position: relative;
+            display: inline-block;
+            /* 隐藏用于测量的副本 */
+            .language-select-copy {
+                position: absolute;
+                left: 0;
+                top: 0;
+                visibility: hidden;
+                white-space: nowrap;
+                padding: 6px 35px 6px 30px;
+                font-size: 0.9rem;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: transparent;
+                border: none;
+            }
+        }
+        
+        .language-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .language-select:hover {
+            border-color: var(--border-color);
+        }
+        
+        .language-select:focus {
+            border-color: var(--border-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .theme-toggle svg {
+            position: absolute;
+            transition: opacity 0.3s ease;
+        }
+        
+        .theme-toggle .sun-icon,
+        .theme-toggle .moon-icon,
+        .theme-toggle .auto-icon {
+            opacity: 0;
+        }
+        
+        .theme-toggle .sun-icon.active,
+        .theme-toggle .moon-icon.active,
+        .theme-toggle .auto-icon.active {
+            opacity: 1;
+        }
+        
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* 全局样式 */
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            padding-bottom: 4rem; /* 增加底部padding以确保AI提示有足够空间显示 */
+            transition: background var(--transition-speed) ease;
+        }
+
+        /* 容器样式 */
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--container-bg);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: var(--container-shadow);
+            transition: box-shadow var(--transition-speed) ease;
+        }
+
+        /* 标题样式 */
+        h1 {
+            color: var(--heading-color);
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 2rem;
+            position: relative;
+            padding-bottom: 1rem;
+            transition: color var(--transition-speed);
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--border-color), #8e44ad);
+            border-radius: 3px;
+        }
+
+        /* 联系信息区域 */
+        .contact-section {
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .contact-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--contact-title-color);
+            margin-left: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            transition: color var(--transition-speed);
+        }
+
+        .contact-list {
+            list-style: none;
+            padding-left: 1.5rem;
+        }
+
+        .contact-list li {
+            margin-bottom: 1rem;
+            position: relative;
+            padding-left: 1.5rem;
+            transition: transform 0.2s ease;
+        }
+
+        .contact-list li:hover {
+            transform: translateX(5px);
+        }
+
+        .contact-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: var(--list-bullet-color);
+            font-size: 1.2rem;
+        }
+
+        /* 链接样式 */
+        .contact-link {
+            color: var(--border-color);
+            text-decoration: none;
+            transition: color var(--transition-speed) ease, border-bottom var(--transition-speed) ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .contact-link:hover {
+            color: var(--border-hover-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* 复制按钮样式 */
+        .copy-btn {
+            margin-left: 0.5rem;
+            padding: 5px 10px;
+            background-color: var(--copy-btn-bg);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed);
+            font-size: 0.9rem;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--copy-btn-hover);
+        }
+
+        .copy-btn:active {
+            background-color: var(--copy-btn-active);
+        }
+
+        /* 返回链接 */
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: white;
+            background: var(--back-btn-gradient);
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background var(--transition-speed) ease, transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            box-shadow: var(--back-btn-shadow);
+        }
+
+        .back-link:hover {
+            background: var(--back-btn-hover-gradient);
+            transform: translateY(-2px);
+            box-shadow: var(--back-btn-hover-shadow);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+                margin: 0 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .back-link {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-toggle">
+        <div class="language-select-wrapper">
+            <span class="language-icon">🌐</span>
+            <select id="language-select" class="language-select" onchange="changeLanguage(this.value)">
+                <option value="auto">自动 (简体中文)</option>
+                <option value="zh">简体中文</option>
+                <option value="zh-tw">繁體中文</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </div>
+    
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="moon-icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="auto-icon">
+            <circle cx="12" cy="12" r="5" opacity="0.3"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+            <path d="m9 9 4 4 2-2"></path>
+        </svg>
+    </button>
+    
+    <div class="container">
+        <h1 id="main-heading">关于</h1>
+        <div class="contact-section">
+            <div class="contact-title" id="contact-title-1">联系方式</div>
+            <ul class="contact-list">
+                <li>
+                    <span id="email-text">邮箱：</span><a href="mailto:[removed]" class="contact-link">[removed]</a>
+                    <button id="copy-email-btn" class="copy-btn" onclick="copyToClipboard('email')">复制</button>
+                    <span id="email" style="display: none;">[removed]</span>
+                </li>
+                <script>
+                    function copyToClipboard(elementId) {
+                        const text = document.getElementById(elementId).textContent;
+                        navigator.clipboard.writeText(text).then(() => {
+                            const button = document.querySelector('.copy-btn');
+                            const lang = getCurrentLanguage();
+                            const originalText = translations[lang]['copy_btn'];
+                            button.textContent = translations[lang]['copied_btn'];
+                            button.style.backgroundColor = '#2ecc71';
+                            setTimeout(() => {
+                                button.textContent = originalText;
+                                button.style.backgroundColor = '#3498db';
+                            }, 2000);
+                        }).catch(err => {
+                            alert('复制失败: ' + err);
+                        });
+                    }
+                    
+                    // 系统主题变化监听
+        const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        darkModeMediaQuery.addEventListener('change', updateThemeBySystem);
+        
+        // 更新主题显示
+        function updateThemeDisplay(theme) {
+            const sunIcon = document.querySelector('.sun-icon');
+            const moonIcon = document.querySelector('.moon-icon');
+            const autoIcon = document.querySelector('.auto-icon');
+            
+            // 移除所有活动状态
+            sunIcon.classList.remove('active');
+            moonIcon.classList.remove('active');
+            autoIcon.classList.remove('active');
+            
+            // 添加当前主题活动状态
+            if (theme === 'light') {
+                sunIcon.classList.add('active');
+            } else if (theme === 'dark') {
+                moonIcon.classList.add('active');
+            } else if (theme === 'auto') {
+                autoIcon.classList.add('active');
+            }
+        }
+        
+        // 根据系统设置更新主题
+        function updateThemeBySystem() {
+            const savedTheme = localStorage.getItem('theme');
+            
+            // 只有在自动模式下才跟随系统变化
+            if (savedTheme === 'auto' || !savedTheme) {
+                const prefersDark = darkModeMediaQuery.matches;
+                const html = document.documentElement;
+                
+                if (prefersDark) {
+                    html.classList.remove('light-theme');
+                    html.classList.add('dark-theme');
+                } else {
+                    html.classList.remove('dark-theme');
+                    html.classList.add('light-theme');
+                }
+            }
+        }
+        
+        // 初始化主题显示
+        function initThemeDisplay() {
+            const savedTheme = localStorage.getItem('theme');
+            
+            if (savedTheme === 'light' || savedTheme === 'dark') {
+                updateThemeDisplay(savedTheme);
+            } else {
+                // 默认显示自动模式
+                updateThemeDisplay('auto');
+            }
+        }
+        
+        // 主题切换功能
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem('theme');
+            let nextTheme;
+            
+            // 循环切换：自动 -> 亮色 -> 暗色 -> 自动
+            if (savedTheme === 'light') {
+                nextTheme = 'dark';
+                html.classList.remove('light-theme');
+                html.classList.add('dark-theme');
+            } else if (savedTheme === 'dark') {
+                nextTheme = 'auto';
+                // 在自动模式下，根据系统设置更新主题
+                updateThemeBySystem();
+            } else {
+                nextTheme = 'light';
+                html.classList.remove('dark-theme');
+                html.classList.add('light-theme');
+            }
+            
+            // 保存主题偏好
+            localStorage.setItem('theme', nextTheme);
+            
+            // 更新主题显示
+            updateThemeDisplay(nextTheme);
+        });
+        
+        // 初始化主题显示
+        initThemeDisplay();
+        
+        // 添加AI翻译标注（仅在非中文模式下显示）
+        function addAITranslationNote() {
+            const currentLang = getCurrentLanguage();
+            if (currentLang !== 'zh' && currentLang !== 'zh-tw') {
+                // 创建标注容器
+                const noteContainer = document.createElement('div');
+                noteContainer.id = 'translation-note';
+                // 设置样式确保显示在容器下方
+                noteContainer.style.cssText = 'position: absolute; bottom: -40px; left: 0; right: 0; text-align: center; color: #888; font-size: 0.8rem;';
+                
+                // 创建可点击的Chinese链接
+                const span1 = document.createElement('span');
+                span1.textContent = 'This page uses AI translation. Please refer to the original ';
+                
+                const chineseLink = document.createElement('span');
+                chineseLink.textContent = currentLang === 'en' ? 'Simplified Chinese' : '简体中文';
+                chineseLink.style.cssText = 'color: var(--border-color); cursor: pointer; text-decoration: underline;';
+                chineseLink.addEventListener('click', function() {
+                    changeLanguage('zh');
+                });
+                
+                const span2 = document.createElement('span');
+                span2.textContent = ' version for any discrepancies.';
+                
+                // 组合元素
+                noteContainer.appendChild(span1);
+                noteContainer.appendChild(chineseLink);
+                noteContainer.appendChild(span2);
+                
+                // 获取container元素并添加相对定位
+                const container = document.querySelector('.container');
+                if (container) {
+                    container.style.position = 'relative';
+                    container.appendChild(noteContainer);
+                } else {
+                    // 如果找不到container，则添加到body
+                    document.body.appendChild(noteContainer);
+                }
+            }
+        }
+        
+        // 初始化时检查语言并添加标注
+        addAITranslationNote();
+        
+        // 在语言切换时更新标注
+        const languageSelect = document.getElementById('language-select');
+        if (languageSelect) {
+            languageSelect.addEventListener('change', function() {
+                // 移除现有标注
+                const existingNote = document.querySelector('div[style*="text-align: center"]');
+                if (existingNote) {
+                    existingNote.remove();
+                }
+                // 添加新标注
+                addAITranslationNote();
+            });
+        }
+                </script>
+            </ul>
+            <div class="contact-title" id="github-title">github主页</div>
+            <ul class="contact-list">
+                <li><span id="github-text">GitHub：</span><a href="https://github.com/DPCau" target="_blank" class="contact-link">github.com/DPCau</a></li>
+            </ul>
+        </div>
+        <a href="../index.html" class="back-link" id="back-link">返回</a>
+    </div>
+</body>
+</html>
