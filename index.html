@@ -5,15 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-translate-key="page_title_index">地址发布页</title>
     <script src="js/common.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', async function() {
-            saveOriginalContent();
-            await initializeTranslations();
-            document.getElementById('language-select').value = localStorage.getItem('language') || 'auto';
-            adjustLanguageSelectWidth();
-            addAITranslationNote();
-        });
-    </script>
     <style>
         /* 定义CSS变量 */
         :root {
@@ -389,23 +380,38 @@
                 padding: 1rem;
             }
         }
+
+        .translation-note {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .translation-note button {
+            border: 0;
+            background: none;
+            color: var(--border-color);
+            font: inherit;
+            text-decoration: underline;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
     <div class="language-toggle">
         <div class="language-select-wrapper">
             <span class="language-icon">🌐</span>
-            <select id="language-select" class="language-select" onchange="changeLanguage(this.value)">
-                <option value="auto">自动 (简体中文)</option>
-                <option value="zh">简体中文</option>
-                <option value="zh-tw">繁體中文</option>
-                <option value="en">English</option>
-                <option value="wyw">文言文</option>
+            <select id="language-select" class="language-select" aria-label="选择语言" data-translate-key="language_select_label" data-translate-attr="aria-label">
+                <option value="auto" data-translate-key="auto_language">自动</option>
+                <option value="zh" lang="zh-CN">简体中文</option>
+                <option value="zh-tw" lang="zh-Hant">繁體中文</option>
+                <option value="en" lang="en">English</option>
+                <option value="wyw" lang="lzh">文言文</option>
             </select>
         </div>
     </div>
 
-    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题" data-translate-key="theme_toggle_label" data-translate-attr="aria-label">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -497,6 +503,10 @@
             </ul>
         </div>
     </div>
+    <p id="translation-note" class="translation-note" hidden>
+        <span data-translate-key="translation_note">此页使用 AI 翻译。</span>
+        <button type="button" data-translate-key="translation_original">查看简体中文原文</button>
+    </p>
     <script>
         // 系统主题变化监听
         const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -587,38 +597,6 @@
 
         // 初始化主题显示
         initThemeDisplay();
-
-        function addAITranslationNote() {
-            const currentLang = getCurrentLanguage();
-            if (currentLang !== 'zh' && currentLang !== 'zh-tw' && currentLang !== 'wyw') {
-                // 创建标注容器
-                const noteContainer = document.createElement('div');
-                noteContainer.id = 'translation-note';
-                noteContainer.style.cssText = 'text-align: center; margin-top: 1rem; margin-bottom: 2rem; color: #888; font-size: 0.8rem;';
-
-                // 创建可点击的Chinese链接
-                const span1 = document.createElement('span');
-                span1.textContent = 'This page uses AI translation. Please refer to the original ';
-
-                const chineseLink = document.createElement('span');
-                chineseLink.textContent = currentLang === 'en' ? 'Simplified Chinese' : '简体中文';
-                chineseLink.style.cssText = 'color: var(--border-color); cursor: pointer; text-decoration: underline;';
-                chineseLink.addEventListener('click', function() {
-                    changeLanguage('zh');
-                });
-
-                const span2 = document.createElement('span');
-                span2.textContent = ' version for any discrepancies.';
-
-                // 组合元素
-                noteContainer.appendChild(span1);
-                noteContainer.appendChild(chineseLink);
-                noteContainer.appendChild(span2);
-
-                // 添加到body中，但确保在卡片外部
-                document.body.appendChild(noteContainer);
-            }
-        }
     </script>
 </body>
 </html>

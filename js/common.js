@@ -1,11 +1,4 @@
-// 公共主题和语言配置脚本
-// 用于index.html和about.html的复用
-
-// 全局翻译对象
-let translations = {};
-
-// 保存页面原始内容
-let originalContent = {};
+// 首页和个人介绍页共享的主题与语言逻辑。
 
 // 主题相关函数
 
@@ -32,8 +25,6 @@ let originalContent = {};
 
 // 更新主题显示
 function updateThemeDisplay(theme) {
-    const themeIcon = document.getElementById('theme-icon');
-    const themeText = document.getElementById('theme-text');
     const themeToggle = document.getElementById('themeToggle');
     
     // 更新SVG图标显示（针对about.html）
@@ -54,20 +45,6 @@ function updateThemeDisplay(theme) {
             if (moonIcon) moonIcon.classList.add('active');
         } else {
             if (autoIcon) autoIcon.classList.add('active');
-        }
-    }
-    
-    // 更新文本和emoji图标（针对index.html）
-    if (themeIcon && themeText) {
-        if (theme === 'dark') {
-            themeIcon.textContent = '🌙';
-            themeText.textContent = '深色模式';
-        } else if (theme === 'light') {
-            themeIcon.textContent = '☀️';
-            themeText.textContent = '浅色模式';
-        } else {
-            themeIcon.textContent = '⚙️';
-            themeText.textContent = '跟随系统';
         }
     }
 }
@@ -131,293 +108,113 @@ function toggleTheme() {
     updateThemeDisplay(nextTheme);
 }
 
-// 语言配置相关函数
+// 页面中的简体中文是每个绑定的初始值，JSON 只提供译文。
+(() => {
+    const sourceLanguage = 'zh-CN';
+    const languageTags = { zh: sourceLanguage, 'zh-tw': 'zh-Hant', en: 'en', wyw: 'lzh' };
+    const localeDirectory = new URL('../locales/', document.currentScript.src);
+    const localeRequests = new Map();
 
-// 加载语言配置文件
-async function loadLanguageConfig(lang) {
-    try {
-        // 根据页面路径确定正确的翻译文件路径
-        const basePath = window.location.pathname.includes('/pages/') ? '../locales/' : 'locales/';
-        const response = await fetch(`${basePath}${lang}.json`);
-        if (response.ok) {
-            return await response.json();
-        } else {
-            console.warn(`Language file for ${lang} not found`);
-        }
-    } catch (error) {
-        console.error(`Error loading language file for ${lang}:`, error);
+    function browserLanguage() {
+        const language = navigator.language || '';
+        return /^zh(?:-[a-z0-9]+)*-(?:tw|hk)(?:-|$)/i.test(language) ? 'zh-tw' : 'zh';
     }
-    
-    // 如果加载失败，返回空对象
-    return {};
-}
 
-// 系统语言偏好检测
-function getSystemLanguage() {
-    // 获取浏览器的语言偏好
-    const browserLang = navigator.language || navigator.userLanguage;
-    
-    // 如果是中文相关的语言代码，返回相应的语言
-    if (browserLang.startsWith('zh')) {
-        // 检测是否是繁体中文
-        if (browserLang.includes('TW') || browserLang.includes('tw') || browserLang.includes('HK') || browserLang.includes('hk')) {
-            return 'zh-tw';
-        } else {
-            return 'zh';
-        }
-    }
-    
-    // 如果不是支持的语言，返回中文
-    return 'zh';
-}
-
-// 获取当前语言设置
-function getCurrentLanguage() {
-    const savedLang = localStorage.getItem('language');
-    
-    // 如果保存的是'auto'或没有保存，则使用系统语言
-    if (savedLang === 'auto' || !savedLang) {
-        return getSystemLanguage();
-    }
-    
-    return savedLang;
-}
-
-// 切换语言
-async function changeLanguage(lang) {
-    // 支持'auto'、'zh'、'zh-tw'、'en'和'wyw'五种选项
-    if (['auto', 'zh', 'zh-tw', 'en', 'wyw'].includes(lang)) {
-        localStorage.setItem('language', lang);
-        
-        // 如果是自动模式，获取系统语言
-        const currentLang = lang === 'auto' ? getSystemLanguage() : lang;
-        
-        // 加载语言配置
-        if (currentLang !== 'zh') {
-            translations[currentLang] = await loadLanguageConfig(currentLang);
-        }
-        
-        applyTranslation(currentLang);
-        
-        // 更新语言下拉框的选中状态
-        const languageSelect = document.getElementById('language-select');
-        if (languageSelect) {
-            languageSelect.value = lang;
-            
-            // 调整下拉框宽度以匹配新选中的选项
-            adjustLanguageSelectWidth();
-        }
-        
-        // 移除或添加AI翻译标注（根据当前语言）
-        const existingNote = document.querySelector('div[style*="text-align: center"]');
-        if (existingNote) {
-            existingNote.remove();
-        }
-        // 文言文不添加AI翻译标注
-        if (currentLang !== 'zh' && currentLang !== 'zh-tw' && currentLang !== 'wyw') {
-            addAITranslationNote();
-        }
-    }
-}
-
-// 应用翻译
-function applyTranslation(lang) {
-    // 简体中文：恢复页面原始内容
-    if (lang === 'zh') {
-        // 恢复页面原始内容
-        if (Object.keys(originalContent).length > 0) {
-            // 恢复页面标题（通过data-translate-key属性）
-            const titleElement = document.querySelector('title[data-translate-key]');
-            if (titleElement) {
-                const key = titleElement.getAttribute('data-translate-key');
-                if (originalContent[key] !== undefined) {
-                    document.title = originalContent[key];
-                }
-            } else {
-                // 兼容旧版本：直接使用pageTitle
-                document.title = originalContent.pageTitle;
-            }
-            
-            // 自动恢复所有带有data-translate-key属性的元素
-            const elements = document.querySelectorAll('[data-translate-key]');
-            elements.forEach(element => {
-                const key = element.getAttribute('data-translate-key');
-                if (originalContent[key] !== undefined) {
-                    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-                        element.value = originalContent[key];
-                    } else if (element.hasAttribute('aria-label')) {
-                        element.setAttribute('aria-label', originalContent[key]);
-                    } else {
-                        const mode = element.getAttribute('data-translate-mode');
-                        if (mode === 'html') {
-                            element.innerHTML = originalContent[key];
-                        } else {
-                            element.textContent = originalContent[key];
-                        }
+    function loadLocale(language) {
+        if (!localeRequests.has(language)) {
+            const request = fetch(new URL(`${language}.json`, localeDirectory))
+                .then(async response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const locale = await response.json();
+                    if (!locale || typeof locale !== 'object' || Array.isArray(locale)) {
+                        throw new Error('语言配置必须为 JSON 对象');
                     }
-                }
-            });
+                    return locale;
+                })
+                .catch(error => {
+                    localeRequests.delete(language);
+                    console.warn(`加载语言配置 ${language} 失败，已回退到简体中文。`, error);
+                    return null;
+                });
+            localeRequests.set(language, request);
         }
-        
-        // 根据当前UI语言统一更新“自动”选项的文本
-        updateAutoOptionText();
-        return;
+        return localeRequests.get(language);
     }
-    
-    // 其他语言：使用外部配置文件
-    const translation = translations[lang];
-    if (translation) {
-        // 自动翻译所有带有data-translate-key属性的元素
-        const elements = document.querySelectorAll('[data-translate-key]');
-        elements.forEach(element => {
-            const key = element.getAttribute('data-translate-key');
-            if (translation[key] !== undefined) {
-                if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-                    element.value = translation[key];
-                } else if (element.hasAttribute('aria-label')) {
-                    element.setAttribute('aria-label', translation[key]);
-                } else {
-                    const mode = element.getAttribute('data-translate-mode');
-                    if (mode === 'html') {
-                        element.innerHTML = translation[key];
-                    } else {
-                        element.textContent = translation[key];
-                    }
-                }
-            }
-        });
-        
-        // 特殊处理页面标题（通过data-translate-key属性）
-        const titleElement = document.querySelector('title[data-translate-key]');
-        if (titleElement) {
-            const key = titleElement.getAttribute('data-translate-key');
-            if (translation[key] !== undefined) {
-                document.title = translation[key];
-            }
+
+    function captureBinding(element) {
+        const { translateKey: key, translateAttr: attribute } = element.dataset;
+        const original = attribute ? element.getAttribute(attribute) : element.textContent;
+        return { element, key, attribute, original, originalLang: element.getAttribute('lang') };
+    }
+
+    function translatedValue(locale, key) {
+        const value = locale && Object.hasOwn(locale, key) ? locale[key] : null;
+        return typeof value === 'string' && value.trim() ? value : null;
+    }
+
+    function renderBinding(binding, translation, pageLanguage) {
+        const { element, attribute, original, originalLang } = binding;
+        const value = translation ?? original;
+        if (attribute) {
+            element.setAttribute(attribute, value);
         } else {
-            // 兼容旧版本：使用硬编码的页面标题逻辑
-            const defaultTitle = window.location.pathname.includes('/pages/') ? '关于 About' : '地址发布页 Address Page';
-            document.title = translation['page_title'] || defaultTitle;
+            element.textContent = value;
         }
-        
-        // 根据当前UI语言统一更新“自动”选项的文本
-        updateAutoOptionText();
-    }
-}
 
-// 初始化语言配置
-async function initializeTranslations() {
-    const currentLang = getCurrentLanguage();
-    if (currentLang !== 'zh') {
-        translations[currentLang] = await loadLanguageConfig(currentLang);
-    }
-    applyTranslation(currentLang);
-}
-
-// 调整语言选择下拉框宽度以匹配当前选中选项的宽度
-function adjustLanguageSelectWidth() {
-    const select = document.getElementById('language-select');
-    const wrapper = select.parentElement;
-    
-    // 检查是否已经存在副本元素，如果不存在则创建
-    let copy = wrapper.querySelector('.language-select-copy');
-    if (!copy) {
-        copy = document.createElement('div');
-        copy.className = 'language-select-copy';
-        wrapper.appendChild(copy);
-    }
-    
-    // 获取当前选中选项的文本
-    const selectedText = select.options[select.selectedIndex].text;
-    
-    // 设置副本文本以测量宽度
-    copy.textContent = selectedText;
-    
-    // 测量副本元素的宽度并设置给下拉框
-    const width = copy.offsetWidth;
-    select.style.width = (width + 10) + 'px'; // 添加一些额外空间
-}
-
-// 统一更新语言选择器中“自动”选项的文本，使其随UI语言变化
-function updateAutoOptionText() {
-    const languageSelect = document.getElementById('language-select');
-    if (!languageSelect) return;
-    
-    // UI语言以用户选择为准（localStorage）
-    const savedLang = localStorage.getItem('language') || 'auto';
-    const systemLang = getSystemLanguage();
-    
-    // 系统语言显示名称，随UI语言变化
-    let systemLangName = '简体中文';
-    if (savedLang === 'zh') {
-        systemLangName = systemLang === 'zh' ? '简体中文' : (systemLang === 'zh-tw' ? '繁體中文' : 'English');
-    } else {
-        const uiTranslation = translations[savedLang] || {};
-        systemLangName = systemLang === 'zh' ? (uiTranslation['language_zh'] || '简体中文') :
-                         systemLang === 'zh-tw' ? (uiTranslation['language_zh_tw'] || '繁體中文') :
-                         (uiTranslation['language_en'] || 'English');
-    }
-    
-    // “自动”文本本身，随UI语言变化
-    let autoLabel = '自动';
-    if (savedLang === 'en') {
-        autoLabel = (translations['en'] && translations['en']['auto_language']) || 'auto';
-    } else if (savedLang === 'zh-tw') {
-        autoLabel = (translations['zh-tw'] && translations['zh-tw']['auto_language']) || '自動';
-    } else if (savedLang === 'wyw') {
-        autoLabel = (translations['wyw'] && translations['wyw']['auto_language']) || '自動';
-    } else {
-        autoLabel = '自动';
-    }
-    
-    languageSelect.options[0].text = `${autoLabel} (${systemLangName})`;
-    
-    // 保持当前选中的语言不变
-    const currentValue = languageSelect.value;
-    languageSelect.value = currentValue;
-    
-    // 宽度调整以适配新文本
-    adjustLanguageSelectWidth();
-}
-
-// 保存页面原始内容
-function saveOriginalContent() {
-    originalContent = {};
-    
-    // 保存页面标题（通过data-translate-key属性）
-    const titleElement = document.querySelector('title[data-translate-key]');
-    if (titleElement) {
-        const key = titleElement.getAttribute('data-translate-key');
-        originalContent[key] = document.title;
-    } else {
-        // 兼容旧版本：直接保存pageTitle
-        originalContent.pageTitle = document.title;
-    }
-    
-    // 自动保存所有带有data-translate-key属性的元素的原始内容
-    const elements = document.querySelectorAll('[data-translate-key]');
-    elements.forEach(element => {
-        const key = element.getAttribute('data-translate-key');
-        if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
-            originalContent[key] = element.value;
-        } else if (element.hasAttribute('aria-label')) {
-            originalContent[key] = element.getAttribute('aria-label');
+        if (pageLanguage !== sourceLanguage) {
+            element.lang = translation === null ? sourceLanguage : pageLanguage;
+        } else if (originalLang === null) {
+            element.removeAttribute('lang');
         } else {
-            const mode = element.getAttribute('data-translate-mode');
-            originalContent[key] = mode === 'html' ? element.innerHTML : element.textContent;
+            element.lang = originalLang;
         }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('language-select');
+        if (!select) return;
+
+        const options = new Map(Array.from(select.options, option => [option.value, option]));
+        const autoOption = options.get('auto');
+        const translationNote = document.getElementById('translation-note');
+        const bindings = Array.from(document.querySelectorAll('[data-translate-key]'), captureBinding);
+        const widthProbe = document.createElement('div');
+        widthProbe.className = 'language-select-copy';
+        widthProbe.setAttribute('aria-hidden', 'true');
+        select.parentElement.appendChild(widthProbe);
+        let latestSelection = 0;
+
+        async function showLanguage(preference) {
+            const selection = ++latestSelection;
+            const systemLanguage = browserLanguage();
+            const target = preference === 'auto' ? systemLanguage : preference;
+            const locale = target === 'zh' ? null : await loadLocale(target);
+            if (selection !== latestSelection) return;
+
+            const translations = bindings.map(binding => translatedValue(locale, binding.key));
+            const language = translations.some(value => value !== null) ? target : 'zh';
+            const pageLanguage = languageTags[language];
+            document.documentElement.lang = pageLanguage;
+            bindings.forEach((binding, index) => renderBinding(binding, translations[index], pageLanguage));
+
+            autoOption.append(` (${options.get(systemLanguage).textContent})`);
+            widthProbe.textContent = options.get(preference).textContent;
+            select.style.width = `${widthProbe.offsetWidth + 10}px`;
+            translationNote.hidden = language !== 'en';
+        }
+
+        function changeLanguage(preference) {
+            select.value = preference;
+            localStorage.setItem('language', preference);
+            void showLanguage(preference);
+        }
+
+        select.addEventListener('change', () => changeLanguage(select.value));
+        translationNote.querySelector('button').addEventListener('click', () => changeLanguage('zh'));
+        window.addEventListener('languagechange', () => void showLanguage(select.value));
+
+        const savedPreference = localStorage.getItem('language');
+        select.value = options.has(savedPreference) ? savedPreference : 'auto';
+        void showLanguage(select.value);
     });
-}
-
-// 处理语言选择变化
-function handleLanguageChange(lang) {
-    if (['auto', 'zh', 'zh-tw', 'en', 'wyw'].includes(lang)) {
-        changeLanguage(lang);
-    }
-}
-
-// AI翻译标注函数（需要页面特定实现）
-function addAITranslationNote() {
-    // 这个函数需要页面特定实现，因为标注的位置和样式可能不同
-    // 在common.js中只定义空函数，具体实现在各个页面中
-}
+})();

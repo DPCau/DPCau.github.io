@@ -1,104 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-    <script src="../js/common.js"></script>
-    <script>
-        // 在页面加载前就检查并应用主题，避免闪烁
-        (function() {
-            // 检查localStorage中的主题偏好
-            const savedTheme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            
-            // 设置初始主题类
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark-theme');
-            } else if (savedTheme === 'light') {
-                document.documentElement.classList.add('light-theme');
-            } else {
-                // auto模式或没有保存的主题时，根据系统设置应用主题
-                if (prefersDark) {
-                    document.documentElement.classList.add('dark-theme');
-                } else {
-                    document.documentElement.classList.add('light-theme');
-                }
-            }
-        })();
-    </script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-translate-key="page_title_about">关于</title>
-    <script>
-        // 页面特定的AI翻译标注函数实现
-        function addAITranslationNote() {
-            const currentLang = getCurrentLanguage();
-            if (currentLang !== 'zh' && currentLang !== 'zh-tw' && currentLang !== 'wyw') {
-                // 创建标注容器
-                const noteContainer = document.createElement('div');
-                noteContainer.id = 'translation-note';
-                // 设置样式确保显示在容器下方
-                noteContainer.style.cssText = 'position: absolute; bottom: -40px; left: 0; right: 0; text-align: center; color: #888; font-size: 0.8rem;';
-                
-                // 创建可点击的Chinese链接
-                const span1 = document.createElement('span');
-                span1.textContent = 'This page uses AI translation. Please refer to the original ';
-                
-                const chineseLink = document.createElement('span');
-                chineseLink.textContent = currentLang === 'en' ? 'Simplified Chinese' : '简体中文';
-                chineseLink.style.cssText = 'color: var(--border-color); cursor: pointer; text-decoration: underline;';
-                chineseLink.addEventListener('click', function() {
-                    changeLanguage('zh');
-                });
-                
-                const span2 = document.createElement('span');
-                span2.textContent = ' version for any discrepancies.';
-                
-                // 组合元素
-                noteContainer.appendChild(span1);
-                noteContainer.appendChild(chineseLink);
-                noteContainer.appendChild(span2);
-                
-                // 获取container元素并添加相对定位
-                const container = document.querySelector('.container');
-                if (container) {
-                    container.style.position = 'relative';
-                    container.appendChild(noteContainer);
-                } else {
-                    // 如果找不到container，则添加到body
-                    document.body.appendChild(noteContainer);
-                }
-            }
-        }
-        
-        // 页面加载时初始化语言和主题显示
-        document.addEventListener('DOMContentLoaded', async function() {
-            // 保存页面原始内容
-            saveOriginalContent();
-            
-            // 初始化语言配置
-            await initializeTranslations();
-            
-            // 设置下拉框的选中项
-            // 默认设置为'auto'模式，除非明确保存了其他语言偏好
-            const savedLang = localStorage.getItem('language');
-            document.getElementById('language-select').value = savedLang ? (savedLang === 'auto' ? 'auto' : savedLang) : 'auto';
-            
-            // 调整下拉框宽度
-            adjustLanguageSelectWidth();
-            
-            // 初始化主题显示
-            initThemeDisplay();
-            
-            // 初始化时检查语言并添加标注
-            addAITranslationNote();
-        });
-        
-        // 处理语言选择变化
-        function handleLanguageChange(lang) {
-            if (['auto', 'zh', 'zh-tw', 'en', 'wyw'].includes(lang)) {
-                changeLanguage(lang);
-            }
-        }
-    </script>
+    <script src="../js/common.js"></script>
     <style>
         /* 定义CSS变量 */
         :root {
@@ -106,7 +12,6 @@
             --text-color: #333;
             --container-bg: white;
             --container-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            --container-hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
             --heading-color: #2c3e50;
             --border-color: #3498db;
             --border-hover-color: #2980b9;
@@ -116,10 +21,6 @@
             --copy-btn-hover: #2980b9;
             --copy-btn-active: #1f6dad;
             --copy-success: #2ecc71;
-            --back-btn-gradient: linear-gradient(90deg, #3498db, #2980b9);
-            --back-btn-hover-gradient: linear-gradient(90deg, #2980b9, #3498db);
-            --back-btn-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
-            --back-btn-hover-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
             --transition-speed: 0.3s;
         }
         
@@ -129,7 +30,6 @@
             --text-color: #e0e0e0;
             --container-bg: #2d2d2d;
             --container-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            --container-hover-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
             --heading-color: #e0e0e0;
             --border-color: #64b5f6;
             --border-hover-color: #90caf9;
@@ -139,10 +39,6 @@
             --copy-btn-hover: #1976d2;
             --copy-btn-active: #1565c0;
             --copy-success: #4caf50;
-            --back-btn-gradient: linear-gradient(90deg, #1e88e5, #1976d2);
-            --back-btn-hover-gradient: linear-gradient(90deg, #1976d2, #1e88e5);
-            --back-btn-shadow: 0 4px 10px rgba(30, 136, 229, 0.3);
-            --back-btn-hover-shadow: 0 6px 15px rgba(30, 136, 229, 0.4);
         }
         
         /* 主题切换按钮 */
@@ -617,23 +513,42 @@
                 padding: 5px 8px;
             }
         }
+
+        .translation-note {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .translation-note button {
+            border: 0;
+            background: none;
+            color: var(--border-color);
+            font: inherit;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .copy-btn.copied {
+            background-color: var(--copy-success);
+        }
     </style>
 </head>
 <body>
     <div class="language-toggle">
         <div class="language-select-wrapper">
             <span class="language-icon">🌐</span>
-            <select id="language-select" class="language-select" onchange="changeLanguage(this.value)">
-                <option value="auto">自动 (简体中文)</option>
-                <option value="zh">简体中文</option>
-                <option value="zh-tw">繁體中文</option>
-                <option value="en">English</option>
-                <option value="wyw">文言文</option>
+            <select id="language-select" class="language-select" aria-label="选择语言" data-translate-key="language_select_label" data-translate-attr="aria-label">
+                <option value="auto" data-translate-key="auto_language">自动</option>
+                <option value="zh" lang="zh-CN">简体中文</option>
+                <option value="zh-tw" lang="zh-Hant">繁體中文</option>
+                <option value="en" lang="en">English</option>
+                <option value="wyw" lang="lzh">文言文</option>
             </select>
         </div>
     </div>
     
-    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题" data-translate-key="theme_toggle_label" data-translate-attr="aria-label">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sun-icon">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -664,9 +579,7 @@
     
     <div class="container">
         <!-- 返回按钮 -->
-        <button class="back-btn" onclick="window.location.href='../index.html'" data-translate-key="back_btn">
-            &lt; 返回
-        </button>
+        <a class="back-btn" href="../index.html" data-translate-key="back_btn">&lt; 返回</a>
         
         <h1 id="main-heading" data-translate-key="page_title_about">关于</h1>
         
@@ -677,10 +590,9 @@
             </div>
             <div class="intro-content">
                 <div class="intro-title" data-translate-key="intro_title">DPCau</div>
-                <!-- 增加data-translate-mode="html"使得可以解析html标签而不被翻译覆盖 -->
-                <div class="intro-text" data-translate-key="intro_text" data-translate-mode="html">
-                    <p>我目前是一名普通大学学生，本站提供个人网盘和期末复习资料的入口。</p>
-                    <p>网盘部署在我的个人服务器上，地址可能变更。收藏地址发布页即可查找当前地址。</p>
+                <div class="intro-text">
+                    <p data-translate-key="intro_overview">我目前是一名普通大学学生，本站提供个人网盘和期末复习资料的入口。</p>
+                    <p data-translate-key="intro_hosting">网盘部署在我的个人服务器上，地址可能变更。收藏地址发布页即可查找当前地址。</p>
                 </div>
             </div>
         </div>
@@ -695,9 +607,12 @@
                         <div class="contact-icon">✉️</div>
                         <div class="contact-details">
                             <span class="contact-label" id="email-text" data-translate-key="email_label">邮箱：</span>
-                            <a href="mailto:1622599755@qq.com" class="contact-value">1622599755@qq.com</a>
-                            <button id="copy-email-btn" class="copy-btn" onclick="copyToClipboard('email')" data-translate-key="copy_btn">复制</button>
-                            <span id="email" style="display: none;">1622599755@qq.com</span>
+                            <a id="email-link" href="mailto:1622599755@qq.com" class="contact-value">1622599755@qq.com</a>
+                            <button type="button" id="copy-email-btn" class="copy-btn" aria-live="polite">
+                                <span id="copy-email-label" data-translate-key="copy_btn">复制</span>
+                                <span id="copied-email-label" data-translate-key="copied_btn" hidden>已复制！</span>
+                            </button>
+                            <span id="copy-email-error" data-translate-key="copy_email_error" hidden>复制失败，请手动复制邮箱地址。</span>
                         </div>
                     </div>
                 </div>
@@ -729,102 +644,39 @@
                 </div>
             </div>            
         </div>
-                <script>
-                    function copyToClipboard(elementId) {
-                        const text = document.getElementById(elementId).textContent;
-                        navigator.clipboard.writeText(text).then(() => {
-                            const button = document.querySelector('.copy-btn');
-                            const lang = getCurrentLanguage();
-                            
-                            // 获取翻译文本
-                            let originalText = '复制';
-                            let copiedText = '已复制!';
-                            
-                            if (lang === 'zh') {
-                                // 简体中文使用页面原始内容
-                                originalText = '复制';
-                                copiedText = '已复制!';
-                            } else if (translations[lang]) {
-                                // 其他语言使用翻译文件
-                                originalText = translations[lang]['copy_btn'] || 'Copy';
-                                copiedText = translations[lang]['copied_btn'] || 'Copied!';
-                            }
-                            
-                            button.textContent = copiedText;
-                            button.style.backgroundColor = '#2ecc71';
-                            setTimeout(() => {
-                                button.textContent = originalText;
-                                button.style.backgroundColor = '#3498db';
-                            }, 2000);
-                        }).catch(err => {
-                            alert('复制失败: ' + err);
-                        });
-                    }
-                    
-                    // 主题切换功能
-        document.getElementById('themeToggle').addEventListener('click', function() {
-            toggleTheme();
-        });
-        
-        // 添加AI翻译标注（仅在非中文模式下显示）
-        function addAITranslationNote() {
-            const currentLang = getCurrentLanguage();
-            if (currentLang !== 'zh' && currentLang !== 'zh-tw' && currentLang !== 'wyw') {
-                // 创建标注容器
-                const noteContainer = document.createElement('div');
-                noteContainer.id = 'translation-note';
-                // 设置样式确保显示在容器下方
-                noteContainer.style.cssText = 'position: absolute; bottom: -40px; left: 0; right: 0; text-align: center; color: #888; font-size: 0.8rem;';
-                
-                // 创建可点击的Chinese链接
-                const span1 = document.createElement('span');
-                span1.textContent = 'This page uses AI translation. Please refer to the original ';
-                
-                const chineseLink = document.createElement('span');
-                chineseLink.textContent = currentLang === 'en' ? 'Simplified Chinese' : '简体中文';
-                chineseLink.style.cssText = 'color: var(--border-color); cursor: pointer; text-decoration: underline;';
-                chineseLink.addEventListener('click', function() {
-                    changeLanguage('zh');
-                });
-                
-                const span2 = document.createElement('span');
-                span2.textContent = ' version for any discrepancies.';
-                
-                // 组合元素
-                noteContainer.appendChild(span1);
-                noteContainer.appendChild(chineseLink);
-                noteContainer.appendChild(span2);
-                
-                // 获取container元素并添加相对定位
-                const container = document.querySelector('.container');
-                if (container) {
-                    container.style.position = 'relative';
-                    container.appendChild(noteContainer);
-                } else {
-                    // 如果找不到container，则添加到body
-                    document.body.appendChild(noteContainer);
-                }
+        <p id="translation-note" class="translation-note" hidden>
+            <span data-translate-key="translation_note">此页使用 AI 翻译。</span>
+            <button type="button" data-translate-key="translation_original">查看简体中文原文</button>
+        </p>
+    </div>
+    <script>
+        const copyButton = document.getElementById('copy-email-btn');
+        const copyLabel = document.getElementById('copy-email-label');
+        const copiedLabel = document.getElementById('copied-email-label');
+        let copyResetTimer;
+
+        copyButton.addEventListener('click', async () => {
+            try {
+                const email = document.getElementById('email-link').textContent;
+                await navigator.clipboard.writeText(email);
+                copyLabel.hidden = true;
+                copiedLabel.hidden = false;
+                copyButton.classList.add('copied');
+
+                clearTimeout(copyResetTimer);
+                copyResetTimer = setTimeout(() => {
+                    copyLabel.hidden = false;
+                    copiedLabel.hidden = true;
+                    copyButton.classList.remove('copied');
+                }, 2000);
+            } catch (error) {
+                console.error(error);
+                alert(document.getElementById('copy-email-error').textContent);
             }
-        }
-        
-        // 初始化时检查语言并添加标注
-        addAITranslationNote();
-        
-        // 在语言切换时更新标注
-        const languageSelect = document.getElementById('language-select');
-        if (languageSelect) {
-            languageSelect.addEventListener('change', function() {
-                // 移除现有标注
-                const existingNote = document.querySelector('div[style*="text-align: center"]');
-                if (existingNote) {
-                    existingNote.remove();
-                }
-                // 添加新标注
-                addAITranslationNote();
-            });
-        }
-                </script>
-    </div>
-    </div>
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        initThemeDisplay();
+    </script>
 </body>
 </html>
