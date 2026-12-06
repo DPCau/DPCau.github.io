@@ -124,14 +124,14 @@ function bindThemeControl() {
 
 // ───────────── 细节动效 ─────────────
 
-// 逐字拆分标题：保留原文本，插入的 span 仅用于动画。
-// 可重复调用——拆分后 textContent 仍等于完整文本，语言切换覆盖文案后能重新拆分。
+// 首屏标题逐字入场。后续切换语言时直接展示完整标题。
 function splitHeadings() {
     document.querySelectorAll('[data-split]').forEach(heading => {
         const text = heading.textContent;
         if (!text) return;
 
         heading.setAttribute('aria-label', text);
+        heading.classList.add('split-heading');
         heading.textContent = '';
 
         Array.from(text).forEach((character, index) => {
@@ -147,7 +147,6 @@ function splitHeadings() {
 
 // 标题逐字入场、滚动进场与卡片指针高光。
 function initMotion() {
-    const root = document.documentElement;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     splitHeadings();
@@ -177,8 +176,6 @@ function initMotion() {
             card.style.setProperty('--my', `${event.clientY - rect.top}px`);
         }, { passive: true });
     }
-
-    root.classList.add('motion-ready');
 }
 
 // 顶栏滚动后出现分隔线。
@@ -242,8 +239,12 @@ function initTopbar() {
         const value = translation ?? original;
         if (attribute) {
             element.setAttribute(attribute, value);
-        } else {
+        } else if (element.textContent !== value) {
             element.textContent = value;
+            if (element.classList.contains('split-heading')) {
+                element.classList.remove('split-heading');
+                element.removeAttribute('aria-label');
+            }
         }
 
         if (pageLanguage !== sourceLanguage) {
@@ -267,22 +268,55 @@ function initTopbar() {
         widthProbe.className = 'language-select-copy';
         widthProbe.setAttribute('aria-hidden', 'true');
         select.parentElement.appendChild(widthProbe);
+        const control = select.closest('.lang');
+        const particles = control.querySelector('.lang-particles');
+        const main = document.querySelector('main');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let latestSelection = 0;
+        let feedbackTimer;
+        let animations = [];
+
+        function clearAnimations() {
+            animations.forEach(animation => animation.cancel());
+            animations = [];
+        }
+
+        reducedMotion.addEventListener('change', clearAnimations);
+
+        function revealLanguage() {
+            if (reducedMotion.matches || !main.animate) return;
+            animations = [
+                particles.animate([
+                    { opacity: 1, transform: 'rotate(0deg) scale(.85)' },
+                    { opacity: .9, transform: 'rotate(18deg) scale(1.25)', offset: .35 },
+                    { opacity: 0, transform: 'rotate(32deg) scale(2.2)' },
+                ], { duration: 440, easing: 'ease-out' }),
+                main.animate([{ opacity: .78 }, { opacity: 1 }], { duration: 210, easing: 'ease-out' }),
+            ];
+        }
 
         async function showLanguage(preference) {
             const selection = ++latestSelection;
             const systemLanguage = browserLanguage();
             const target = preference === 'auto' ? systemLanguage : preference;
+            clearTimeout(feedbackTimer);
+            clearAnimations();
+            delete control.dataset.feedback;
+            if (target !== 'zh') {
+                main.setAttribute('aria-busy', 'true');
+                // 仅延迟提示的出现；本地原文与已缓存的译文都立即显示。
+                feedbackTimer = setTimeout(() => { control.dataset.feedback = 'loading'; }, 160);
+            }
             const locale = target === 'zh' ? null : await loadLocale(target);
             if (selection !== latestSelection) return;
 
+            clearTimeout(feedbackTimer);
             const translations = bindings.map(binding => translatedValue(locale, binding.key));
             const language = translations.some(value => value !== null) ? target : 'zh';
             const pageLanguage = languageTags[language];
+            const changed = pageLanguage !== document.documentElement.lang;
             document.documentElement.lang = pageLanguage;
             bindings.forEach((binding, index) => renderBinding(binding, translations[index], pageLanguage));
-            // 译文覆盖标题文本后重新逐字拆分，动画与语言切换可以共存。
-            splitHeadings();
 
             // 「自动」选项附上当前浏览器语言，宽度随之自适应。
             // renderBinding 已把选项文本重置为译文，这里直接追加不会累积。
@@ -290,6 +324,14 @@ function initTopbar() {
             widthProbe.textContent = options.get(preference).textContent;
             select.style.width = `${widthProbe.offsetWidth + 10}px`;
             translationNote.hidden = language !== 'en';
+            main.removeAttribute('aria-busy');
+            delete control.dataset.feedback;
+            if (language !== target) {
+                control.dataset.feedback = 'fallback';
+                feedbackTimer = setTimeout(() => { delete control.dataset.feedback; }, 4000);
+            } else if (changed) {
+                revealLanguage();
+            }
         }
 
         function changeLanguage(preference) {
@@ -300,7 +342,9 @@ function initTopbar() {
 
         select.addEventListener('change', () => changeLanguage(select.value));
         translationNote.querySelector('button').addEventListener('click', () => changeLanguage('zh'));
-        window.addEventListener('languagechange', () => void showLanguage(select.value));
+        window.addEventListener('languagechange', () => {
+            if (select.value === 'auto') void showLanguage('auto');
+        });
 
         const savedPreference = localStorage.getItem('language');
         select.value = options.has(savedPreference) ? savedPreference : 'auto';

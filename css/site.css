@@ -392,6 +392,59 @@ svg {
     height: 16px;
 }
 
+/* 四颗大小不同的光点围绕地球图标；加载和完成共用同一组粒子。 */
+.lang-particles {
+    position: absolute;
+    left: 7px;
+    top: calc(50% - 12px);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    background:
+        radial-gradient(circle at 50% 8%, var(--accent) 1.8px, transparent 2.3px),
+        radial-gradient(circle at 91% 47%, var(--accent-3) 1.3px, transparent 1.9px),
+        radial-gradient(circle at 46% 91%, var(--accent-2) 1.7px, transparent 2.2px),
+        radial-gradient(circle at 9% 51%, var(--accent) 1px, transparent 1.6px);
+}
+
+.lang[data-feedback="loading"] .lang-particles {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lang[data-feedback="loading"] .lang-particles {
+        animation: ring-spin 1.25s linear infinite;
+    }
+}
+
+.lang-feedback {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: max-content;
+    max-width: min(28ch, 100%);
+    font-size: .82rem;
+    line-height: 1.45;
+    pointer-events: none;
+}
+
+.lang-feedback > span {
+    display: none;
+    padding: 6px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+}
+
+.lang[data-feedback="loading"] .lang-loading,
+.lang[data-feedback="fallback"] .lang-fallback {
+    display: block;
+}
+
 .lang-chevron {
     right: 9px;
     width: 14px;
@@ -585,8 +638,8 @@ svg {
 }
 
 /* 拆分完成后父级不再绘制渐变，避免与字符层叠加出重影。 */
-.motion-ready .hero h1,
-.motion-ready .profile-name {
+.hero h1.split-heading,
+.profile-name.split-heading {
     background: none;
     -webkit-text-fill-color: transparent;
     color: transparent;
@@ -1326,6 +1379,26 @@ html.no-js [data-reveal] {
 }
 
 /* ───────────── 动效偏好 ───────────── */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    .profile-cta-ring,
+    .profile .avatar {
+        view-transition-name: profile-avatar;
+    }
+
+    ::view-transition-group(profile-avatar) {
+        animation-duration: .32s;
+        animation-timing-function: var(--ease-spring);
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: .2s;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
