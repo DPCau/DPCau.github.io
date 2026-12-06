@@ -29,5 +29,8 @@
     "bilibili_label": "Bilibili：",
     "github_label": "GitHub：",
     "internal_links": "站內鏈接",
-    "external_links": "外部鏈接"
+    "external_links": "外部鏈接",
+    "uestc_open_admission_info": "電子科技大學歷年保研資訊",
+    "admission_info_desc": "鏈接外部網址，非本站運營內容，僅做參考",
+    "enter_uestc_open_admission_info": "進入"
 }
