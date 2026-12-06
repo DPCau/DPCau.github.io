@@ -894,7 +894,6 @@ svg {
 .group-head {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
     gap: 16px;
     padding-bottom: 14px;
     margin-bottom: 22px;
@@ -905,15 +904,6 @@ svg {
     font-size: clamp(1.25rem, 2.2vw, 1.55rem);
     font-weight: 650;
     letter-spacing: -.02em;
-}
-
-.group-count {
-    font-size: .8rem;
-    font-weight: 600;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--text-3);
-    font-variant-numeric: tabular-nums;
 }
 
 .cards {
