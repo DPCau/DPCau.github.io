@@ -1,4 +1,4 @@
-// 首页和个人介绍页共享的外观（主题）与语言逻辑。
+// 首页和个人介绍页共享的外观、动效与语言逻辑。
 //
 // 外观三态：auto 跟随系统 / light 手动浅色 / dark 手动深色，循环切换。
 // 语言四选：auto 跟随浏览器 / zh 简体 / zh-tw 繁体 / en 英文 / wyw 文言文。
@@ -124,6 +124,58 @@ function bindThemeControl() {
 
 // ───────────── 细节动效 ─────────────
 
+// 与主题一样在首屏绘制前同步：没有手动设置时跟随系统。
+const motionPreference = (() => {
+    const root = document.documentElement;
+    const storageKey = 'reduce-motion';
+    const system = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const navigation = document.createElement('style');
+    navigation.textContent = '@view-transition { navigation: auto; }';
+    let saved = localStorage.getItem(storageKey);
+    let control;
+
+    function apply() {
+        const reduced = saved === 'true' || (saved !== 'false' && system.matches);
+        control?.setAttribute('aria-checked', String(reduced));
+        const mode = reduced ? 'reduce' : 'full';
+        if (root.dataset.motion === mode) return;
+
+        root.dataset.motion = mode;
+        // 跨页过渡必须按文档启用；降低动效时不参与过渡，直接导航。
+        if (reduced) navigation.remove();
+        else document.head.appendChild(navigation);
+        document.dispatchEvent(new Event('motionchange'));
+    }
+
+    system.addEventListener('change', apply);
+    window.addEventListener('storage', event => {
+        if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null)) return;
+        saved = localStorage.getItem(storageKey);
+        apply();
+    });
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        saved = localStorage.getItem(storageKey);
+        apply();
+    });
+    apply();
+
+    return {
+        get reduced() { return root.dataset.motion === 'reduce'; },
+        bind() {
+            control = document.getElementById('motion-toggle');
+            if (!control) return;
+            apply();
+            control.hidden = false;
+            control.addEventListener('click', () => {
+                saved = String(root.dataset.motion !== 'reduce');
+                localStorage.setItem(storageKey, saved);
+                apply();
+            });
+        },
+    };
+})();
+
 // 首屏标题逐字入场。后续切换语言时直接展示完整标题。
 function splitHeadings() {
     document.querySelectorAll('[data-split]').forEach(heading => {
@@ -147,13 +199,12 @@ function splitHeadings() {
 
 // 标题逐字入场、滚动进场与卡片指针高光。
 function initMotion() {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    splitHeadings();
+    if (!motionPreference.reduced) splitHeadings();
 
     const revealables = Array.from(document.querySelectorAll('[data-reveal]'));
-    if (reduced || !('IntersectionObserver' in window)) {
-        revealables.forEach(element => element.classList.add('is-in'));
+    const showAll = () => revealables.forEach(element => element.classList.add('is-in'));
+    if (motionPreference.reduced || !('IntersectionObserver' in window)) {
+        showAll();
     } else {
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
@@ -164,11 +215,17 @@ function initMotion() {
         }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
 
         revealables.forEach(element => observer.observe(element));
+        document.addEventListener('motionchange', () => {
+            if (!motionPreference.reduced) return;
+            observer.disconnect();
+            showAll();
+        }, { once: true });
     }
 
     // 指针高光坐标写入 CSS 变量，卡片背景据此绘制光斑。
-    if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         document.addEventListener('pointermove', event => {
+            if (motionPreference.reduced) return;
             const card = event.target.closest?.('.card, .profile-cta');
             if (!card) return;
             const rect = card.getBoundingClientRect();
@@ -271,7 +328,6 @@ function initTopbar() {
         const control = select.closest('.lang');
         const particles = control.querySelector('.lang-particles');
         const main = document.querySelector('main');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let latestSelection = 0;
         let feedbackTimer;
         let animations = [];
@@ -281,10 +337,10 @@ function initTopbar() {
             animations = [];
         }
 
-        reducedMotion.addEventListener('change', clearAnimations);
+        document.addEventListener('motionchange', clearAnimations);
 
         function revealLanguage() {
-            if (reducedMotion.matches || !main.animate) return;
+            if (motionPreference.reduced || !main.animate) return;
             animations = [
                 particles.animate([
                     { opacity: 1, transform: 'rotate(0deg) scale(.85)' },
@@ -357,6 +413,7 @@ function initTopbar() {
 document.addEventListener('DOMContentLoaded', () => {
     bindThemeControl();
     initThemeDisplay();
+    motionPreference.bind();
     initMotion();
     initTopbar();
 });
