@@ -199,49 +199,46 @@ function splitHeadings() {
 
 function initScrollReveals() {
     const revealables = Array.from(document.querySelectorAll('[data-reveal]'));
-    const showAll = () => revealables.forEach(element => element.classList.add('is-in'));
-    if (!('IntersectionObserver' in window)) {
-        showAll();
-        return;
-    }
-
     const topbar = document.querySelector('.topbar');
-    let observer;
-    let topInset;
+    const showAll = () => revealables.forEach(element => element.classList.add('is-in'));
+    let frame = 0;
 
-    function onIntersection(entries, source) {
-        if (source !== observer) return;
-        for (const entry of entries) {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-in');
-            } else {
+    // 每次滚动都按实际位置重新判断，不依赖浏览器何时发出交叉通知。
+    function update() {
+        frame = 0;
+        if (motionPreference.reduced) return;
+
+        // 粘性顶栏会遮住从上方进入的卡片，手机上顶栏还可能换行。
+        const top = topbar?.offsetHeight ?? 0;
+        const bottom = window.innerHeight;
+        for (const element of revealables) {
+            const rect = element.getBoundingClientRect();
+            if (rect.bottom <= top || rect.top >= bottom) {
                 // 完全离开可见区域才复位，从离开的那一侧准备下一次入场。
-                const above = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? topInset);
-                entry.target.classList.toggle('reveal-from-top', above);
-                entry.target.classList.remove('is-in');
+                element.classList.toggle('reveal-from-top', rect.bottom <= top);
+                element.classList.remove('is-in');
+            } else {
+                element.classList.add('is-in');
             }
         }
     }
 
-    function syncReveals() {
-        if (motionPreference.reduced) {
-            observer?.disconnect();
-            observer = null;
-            showAll();
-            return;
-        }
-        // 粘性顶栏会遮住从上方进入的卡片，手机上顶栏还可能换行。
-        const height = topbar?.offsetHeight ?? 0;
-        if (observer && topInset === height) return;
-        observer?.disconnect();
-        topInset = height;
-        observer = new IntersectionObserver(onIntersection, { rootMargin: `-${height}px 0px 0px` });
-        revealables.forEach(element => observer.observe(element));
+    function schedule() {
+        if (motionPreference.reduced || frame) return;
+        frame = requestAnimationFrame(update);
     }
 
-    syncReveals();
+    function syncReveals() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        if (motionPreference.reduced) showAll();
+        else update();
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
     document.addEventListener('motionchange', syncReveals);
-    if (topbar && 'ResizeObserver' in window) new ResizeObserver(syncReveals).observe(topbar);
+    syncReveals();
 }
 
 // 标题逐字入场、滚动进场与卡片指针高光。
