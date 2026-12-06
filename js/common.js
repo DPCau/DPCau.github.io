@@ -217,11 +217,6 @@ async function changeLanguage(lang) {
         if (currentLang !== 'zh' && currentLang !== 'zh-tw' && currentLang !== 'wyw') {
             addAITranslationNote();
         }
-        
-        // 语言切换后触发通知检查（如果页面定义了该函数）
-        if (typeof checkNotification === 'function') {
-            checkNotification();
-        }
     }
 }
 
@@ -262,11 +257,6 @@ function applyTranslation(lang) {
                     }
                 }
             });
-        }
-        
-        // 更新搜索框占位符（仅当页面实现了该函数）
-        if (typeof updateSearchPlaceholder === 'function') {
-            updateSearchPlaceholder();
         }
         
         // 根据当前UI语言统一更新“自动”选项的文本
@@ -310,11 +300,6 @@ function applyTranslation(lang) {
             document.title = translation['page_title'] || defaultTitle;
         }
         
-        // 更新搜索框占位符（仅当页面实现了该函数）
-        if (typeof updateSearchPlaceholder === 'function') {
-            updateSearchPlaceholder();
-        }
-        
         // 根据当前UI语言统一更新“自动”选项的文本
         updateAutoOptionText();
     }
@@ -323,17 +308,9 @@ function applyTranslation(lang) {
 // 初始化语言配置
 async function initializeTranslations() {
     const currentLang = getCurrentLanguage();
-    
-    // 加载当前语言配置
-    translations[currentLang] = await loadLanguageConfig(currentLang);
-    
-    // 简体中文使用页面原始内容，不加载外部配置
-    if (currentLang === 'zh') {
-        // 简体中文使用页面原始内容，translations['zh']保持为空
-        // 这样applyTranslation函数会使用页面原始内容
+    if (currentLang !== 'zh') {
+        translations[currentLang] = await loadLanguageConfig(currentLang);
     }
-    
-    // 应用翻译
     applyTranslation(currentLang);
 }
 
