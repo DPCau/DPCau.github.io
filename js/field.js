@@ -11,7 +11,7 @@
     if (!ctx) return;
 
     const root = document.documentElement;
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const allowsMotion = () => root.dataset.motion === 'full';
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
     const LINK_DISTANCE = 132;
@@ -101,7 +101,7 @@
     // ───────────── 涟漪 ─────────────
 
     function burst(x, y, strength = 1) {
-        if (motionQuery.matches) return;
+        if (!running) return;
         ripples.push({ x, y, r: 0, life: 1, strength });
         if (ripples.length > 4) ripples.shift();
     }
@@ -276,38 +276,35 @@
     }
 
     function start() {
-        if (running || motionQuery.matches) return;
+        if (running) return;
+        readPalette();
+        resize();
+        lastScrollY = window.scrollY;
         running = true;
         lastTime = 0;
-        frame = requestAnimationFrame(tick);
+        if (!document.hidden) frame = requestAnimationFrame(tick);
     }
 
     function stop() {
         running = false;
         cancelAnimationFrame(frame);
-    }
-
-    function renderStill() {
         ctx.clearRect(0, 0, width, height);
-        drawLinks();
-        drawDots();
+        ripples = [];
+        particles = [];
+        pointer.active = false;
+        pointer.eased = 0;
+        scrollVelocity = 0;
     }
 
     function applyMotionPreference() {
-        readPalette();
-        if (motionQuery.matches) {
-            stop();
-            ripples = [];
-            renderStill();
-        } else {
-            start();
-        }
+        if (allowsMotion()) start();
+        else if (running) stop();
     }
 
     // ───────────── 事件 ─────────────
 
     function onPointerMove(event) {
-        if (!finePointer.matches) return;
+        if (!running || !finePointer.matches) return;
         pointer.x = event.clientX;
         pointer.y = event.clientY;
         pointer.active = true;
@@ -318,6 +315,7 @@
     }
 
     function onScroll() {
+        if (!running) return;
         const current = window.scrollY;
         const deltaY = current - lastScrollY;
         lastScrollY = current;
@@ -325,7 +323,7 @@
         scrollVelocity = Math.max(-60, Math.min(60, scrollVelocity + deltaY * 0.35));
     }
 
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', () => { if (running) resize(); }, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave, { passive: true });
     window.addEventListener('blur', onPointerLeave);
@@ -340,17 +338,18 @@
         }
     });
 
-    motionQuery.addEventListener('change', applyMotionPreference);
+    document.addEventListener('motionchange', applyMotionPreference);
 
     // 主题切换：从外观控件位置发出一圈涟漪，粒子随之散开再回落。
     document.addEventListener('themechange', () => {
+        if (!running) return;
         readPalette();
         burstFromElement(document.getElementById('themeToggle'));
-        if (motionQuery.matches) renderStill();
     });
 
     // 点击主行动按钮或卡片入口时，在指针处激起一圈涟漪。
     document.addEventListener('click', event => {
+        if (!running) return;
         const target = event.target.closest?.('.profile-cta, .card-link');
         if (!target) return;
         if (event.clientX || event.clientY) {
@@ -360,6 +359,5 @@
         }
     });
 
-    resize();
     applyMotionPreference();
 })();
