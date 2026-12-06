@@ -1364,17 +1364,21 @@ a.row-value:hover {
 /* ───────────── 滚动进场 ───────────── */
 [data-reveal] {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(.985);
+    transform: translate3d(0, var(--reveal-y, 26px), 0) scale(.985);
     filter: blur(8px);
-    transition: opacity .9s var(--ease-out), transform 1s var(--ease-out), filter .9s var(--ease-out);
-    transition-delay: calc(var(--d, 0) * 1ms);
-    will-change: transform, opacity;
+    transition: none;
+}
+
+.reveal-from-top {
+    --reveal-y: -26px;
 }
 
 [data-reveal].is-in {
     opacity: 1;
     transform: none;
     filter: blur(0);
+    transition: opacity .9s var(--ease-out), transform 1s var(--ease-out), filter .9s var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 1ms);
 }
 
 html.no-js [data-reveal] {

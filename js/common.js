@@ -197,30 +197,57 @@ function splitHeadings() {
     });
 }
 
+function initScrollReveals() {
+    const revealables = Array.from(document.querySelectorAll('[data-reveal]'));
+    const showAll = () => revealables.forEach(element => element.classList.add('is-in'));
+    if (!('IntersectionObserver' in window)) {
+        showAll();
+        return;
+    }
+
+    const topbar = document.querySelector('.topbar');
+    let observer;
+    let topInset;
+
+    function onIntersection(entries, source) {
+        if (source !== observer) return;
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+            } else {
+                // 完全离开可见区域才复位，从离开的那一侧准备下一次入场。
+                const above = entry.boundingClientRect.bottom <= (entry.rootBounds?.top ?? topInset);
+                entry.target.classList.toggle('reveal-from-top', above);
+                entry.target.classList.remove('is-in');
+            }
+        }
+    }
+
+    function syncReveals() {
+        if (motionPreference.reduced) {
+            observer?.disconnect();
+            observer = null;
+            showAll();
+            return;
+        }
+        // 粘性顶栏会遮住从上方进入的卡片，手机上顶栏还可能换行。
+        const height = topbar?.offsetHeight ?? 0;
+        if (observer && topInset === height) return;
+        observer?.disconnect();
+        topInset = height;
+        observer = new IntersectionObserver(onIntersection, { rootMargin: `-${height}px 0px 0px` });
+        revealables.forEach(element => observer.observe(element));
+    }
+
+    syncReveals();
+    document.addEventListener('motionchange', syncReveals);
+    if (topbar && 'ResizeObserver' in window) new ResizeObserver(syncReveals).observe(topbar);
+}
+
 // 标题逐字入场、滚动进场与卡片指针高光。
 function initMotion() {
     if (!motionPreference.reduced) splitHeadings();
-
-    const revealables = Array.from(document.querySelectorAll('[data-reveal]'));
-    const showAll = () => revealables.forEach(element => element.classList.add('is-in'));
-    if (motionPreference.reduced || !('IntersectionObserver' in window)) {
-        showAll();
-    } else {
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                entry.target.classList.add('is-in');
-                observer.unobserve(entry.target);
-            });
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-
-        revealables.forEach(element => observer.observe(element));
-        document.addEventListener('motionchange', () => {
-            if (!motionPreference.reduced) return;
-            observer.disconnect();
-            showAll();
-        }, { once: true });
-    }
+    initScrollReveals();
 
     // 指针高光坐标写入 CSS 变量，卡片背景据此绘制光斑。
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
