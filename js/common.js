@@ -170,7 +170,7 @@ function initMotion() {
     // 指针高光坐标写入 CSS 变量，卡片背景据此绘制光斑。
     if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
         document.addEventListener('pointermove', event => {
-            const card = event.target.closest?.('.card');
+            const card = event.target.closest?.('.card, .profile-cta');
             if (!card) return;
             const rect = card.getBoundingClientRect();
             card.style.setProperty('--mx', `${event.clientX - rect.left}px`);

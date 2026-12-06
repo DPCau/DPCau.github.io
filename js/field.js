@@ -351,7 +351,7 @@
 
     // 点击主行动按钮或卡片入口时，在指针处激起一圈涟漪。
     document.addEventListener('click', event => {
-        const target = event.target.closest?.('.cta, .card-link');
+        const target = event.target.closest?.('.profile-cta, .card-link');
         if (!target) return;
         if (event.clientX || event.clientY) {
             burst(event.clientX, event.clientY, 0.7);
