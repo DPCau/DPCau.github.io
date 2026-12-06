@@ -16,11 +16,9 @@
     "cloud_disk_desc": "Private cloud storage space",
     "network_security_desc": "Review materials for the final exam of Network Security attack and defense at the UESTC, including printed PowerPoint materials for the open-book final exam",
     "contact_title": "Contact Information",
-    "github_title": "GitHub Page",
     "page_title_about": "About",
     "back_btn": "< Back",
     "email_label": "Email:",
-    "bilibili_title": "Bilibili",
     "bilibili_label": "Bilibili:",
     "github_label": "GitHub:",
     "internal_links": "Internal Links",
@@ -32,5 +30,9 @@
     "language_select_label": "Choose language",
     "copy_email_error": "Could not copy. Please copy the email address manually.",
     "translation_note": "This page uses AI translation.",
-    "translation_original": "Read the original in Simplified Chinese"
+    "translation_original": "Read the original in Simplified Chinese",
+    "theme_auto": "Auto",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "hero_lede_index": "Every address worth keeping, in one quiet place."
 }

@@ -17,10 +17,8 @@
     "network_security_desc": "電子科技大學網路安全攻防期末複習資料，包含期末開卷ppt列印材料",
     "page_title_about": "關於",
     "contact_title": "聯繫方式",
-    "github_title": "GitHub主頁",
     "back_btn": "< 返回",
     "email_label": "電子郵件：",
-    "bilibili_title": "嗶哩嗶哩",
     "bilibili_label": "Bilibili：",
     "github_label": "GitHub：",
     "internal_links": "站內鏈接",
@@ -32,5 +30,9 @@
     "language_select_label": "選擇語言",
     "copy_email_error": "複製失敗，請手動複製電子郵件地址。",
     "translation_note": "此頁使用 AI 翻譯。",
-    "translation_original": "查看簡體中文原文"
+    "translation_original": "查看簡體中文原文",
+    "theme_auto": "自動",
+    "theme_light": "淺色",
+    "theme_dark": "深色",
+    "hero_lede_index": "常用地址集中於此，隨時可達。"
 }

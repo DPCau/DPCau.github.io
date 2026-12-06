@@ -1,114 +1,199 @@
-// 首页和个人介绍页共享的主题与语言逻辑。
+// 首页和个人介绍页共享的外观（主题）与语言逻辑。
+//
+// 外观三态：auto 跟随系统 / light 手动浅色 / dark 手动深色，循环切换。
+// 语言四选：auto 跟随浏览器 / zh 简体 / zh-tw 繁体 / en 英文 / wyw 文言文。
 
-// 主题相关函数
+// ───────────── 外观 ─────────────
 
-// 在页面加载前就检查并应用主题，避免闪烁
-(function() {
-    // 检查localStorage中的主题偏好
-    const savedTheme = localStorage.getItem('theme');
+// 页面加载前先应用已保存的外观，避免首屏闪烁。
+// common.js 位于 <head> 且同步执行，此时 body 尚不存在，document.body 为 null。
+(function applyStoredTheme() {
+    const root = document.documentElement;
+    const saved = localStorage.getItem('theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    // 设置初始主题类
-    if (savedTheme === 'dark') {
-        document.documentElement.classList.add('dark-theme');
-    } else if (savedTheme === 'light') {
-        document.documentElement.classList.add('light-theme');
-    } else {
-        // auto模式或没有保存的主题时，根据系统设置应用主题
-        if (prefersDark) {
-            document.documentElement.classList.add('dark-theme');
-        } else {
-            document.documentElement.classList.add('light-theme');
-        }
-    }
+    const dark = saved === 'dark' || (saved !== 'light' && prefersDark);
+
+    root.classList.toggle('dark-theme', dark);
+    root.classList.toggle('light-theme', !dark);
+    root.dataset.theme = saved === 'light' || saved === 'dark' ? saved : 'auto';
 })();
 
-// 更新主题显示
-function updateThemeDisplay(theme) {
-    const themeToggle = document.getElementById('themeToggle');
-    
-    // 更新SVG图标显示（针对about.html）
-    if (themeToggle) {
-        const sunIcon = themeToggle.querySelector('.sun-icon');
-        const moonIcon = themeToggle.querySelector('.moon-icon');
-        const autoIcon = themeToggle.querySelector('.auto-icon');
-        
-        // 移除所有active类
-        if (sunIcon) sunIcon.classList.remove('active');
-        if (moonIcon) moonIcon.classList.remove('active');
-        if (autoIcon) autoIcon.classList.remove('active');
-        
-        // 根据当前主题添加active类
-        if (theme === 'light') {
-            if (sunIcon) sunIcon.classList.add('active');
-        } else if (theme === 'dark') {
-            if (moonIcon) moonIcon.classList.add('active');
-        } else {
-            if (autoIcon) autoIcon.classList.add('active');
-        }
-    }
+function themeMode() {
+    const mode = document.documentElement.dataset.theme;
+    return mode === 'light' || mode === 'dark' ? mode : 'auto';
 }
 
-// 根据系统主题更新
+function isDarkActive() {
+    return document.documentElement.classList.contains('dark-theme');
+}
+
+// 把当前模式同步到分段控件与 aria。
+function syncThemeUi() {
+    const mode = themeMode();
+    const root = document.documentElement;
+
+    const buttons = document.querySelectorAll('[data-theme-mode]');
+    const index = { auto: 0, light: 1, dark: 2 }[mode];
+    buttons.forEach(button => {
+        const selected = button.dataset.themeMode === mode;
+        button.setAttribute('aria-checked', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+    });
+
+    const segmented = document.querySelector('.segmented');
+    if (segmented) segmented.style.setProperty('--seg-index', String(index));
+
+    document.dispatchEvent(new CustomEvent('themechange', {
+        detail: { mode, dark: isDarkActive() },
+    }));
+}
+
+// 只有在 auto 模式下才跟随系统外观变化。
 function updateThemeBySystem() {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'auto' || !savedTheme) {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (prefersDark) {
-            document.documentElement.classList.add('dark-theme');
-            document.documentElement.classList.remove('light-theme');
-        } else {
-            document.documentElement.classList.add('light-theme');
-            document.documentElement.classList.remove('dark-theme');
-        }
-    }
+    if (themeMode() !== 'auto') return;
+    setTheme('auto');
 }
 
-// 初始化主题显示
+// 保留旧接口名，避免外部调用方失效；语义与 syncThemeUi 相同。
+function updateThemeDisplay(theme) {
+    if (theme === 'light' || theme === 'dark' || theme === 'auto') {
+        document.documentElement.dataset.theme = theme;
+    }
+    syncThemeUi();
+}
+
 function initThemeDisplay() {
-    const savedTheme = localStorage.getItem('theme');
-    
-    // 监听系统主题变化
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     darkModeMediaQuery.addEventListener('change', updateThemeBySystem);
-    
-    if (savedTheme) {
-        updateThemeDisplay(savedTheme);
-    } else {
-        updateThemeDisplay('auto');
-    }
+    syncThemeUi();
 }
 
-// 切换主题
+// 显式设置外观模式：先记录模式，再落到根节点，最后同步控件。
+function setTheme(mode) {
+    if (mode !== 'light' && mode !== 'dark' && mode !== 'auto') return;
+
+    const root = document.documentElement;
+    localStorage.setItem('theme', mode);
+    root.dataset.theme = mode;
+
+    const dark = mode === 'dark'
+        || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.classList.toggle('dark-theme', dark);
+    root.classList.toggle('light-theme', !dark);
+    syncThemeUi();
+}
+
+// 循环切换：auto → light → dark → auto
 function toggleTheme() {
-    const currentTheme = localStorage.getItem('theme');
-    let nextTheme;
-    
-    if (currentTheme === 'dark') {
-        nextTheme = 'light';
-    } else if (currentTheme === 'light') {
-        nextTheme = 'auto';
-    } else {
-        nextTheme = 'dark';
-    }
-    
-    localStorage.setItem('theme', nextTheme);
-    
-    // 应用新主题
-    if (nextTheme === 'dark') {
-        document.documentElement.classList.add('dark-theme');
-        document.documentElement.classList.remove('light-theme');
-    } else if (nextTheme === 'light') {
-        document.documentElement.classList.add('light-theme');
-        document.documentElement.classList.remove('dark-theme');
-    } else {
-        updateThemeBySystem();
-    }
-    
-    updateThemeDisplay(nextTheme);
+    const next = { auto: 'light', light: 'dark', dark: 'auto' }[themeMode()];
+    setTheme(next);
 }
 
+// 分段控件：点击选择，方向键在三项之间移动。
+function bindThemeControl() {
+    const segmented = document.querySelector('.segmented');
+    if (!segmented) return;
+
+    const order = ['auto', 'light', 'dark'];
+    const buttons = Array.from(segmented.querySelectorAll('[data-theme-mode]'));
+    if (!buttons.length) return;
+
+    segmented.addEventListener('click', event => {
+        const button = event.target.closest('[data-theme-mode]');
+        if (button) setTheme(button.dataset.themeMode);
+    });
+
+    segmented.addEventListener('keydown', event => {
+        const current = buttons.indexOf(document.activeElement);
+        if (current === -1) return;
+
+        let next = -1;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % order.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + order.length) % order.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = order.length - 1;
+        if (next === -1) return;
+
+        event.preventDefault();
+        setTheme(order[next]);
+        buttons[next].focus();
+    });
+
+    syncThemeUi();
+}
+
+// ───────────── 细节动效 ─────────────
+
+// 逐字拆分标题：保留原文本，插入的 span 仅用于动画。
+// 可重复调用——拆分后 textContent 仍等于完整文本，语言切换覆盖文案后能重新拆分。
+function splitHeadings() {
+    document.querySelectorAll('[data-split]').forEach(heading => {
+        const text = heading.textContent;
+        if (!text) return;
+
+        heading.setAttribute('aria-label', text);
+        heading.textContent = '';
+
+        Array.from(text).forEach((character, index) => {
+            const span = document.createElement('span');
+            span.className = character.trim() ? 'char' : 'char is-space';
+            span.style.setProperty('--i', String(index));
+            span.setAttribute('aria-hidden', 'true');
+            span.textContent = character;
+            heading.appendChild(span);
+        });
+    });
+}
+
+// 标题逐字入场、滚动进场与卡片指针高光。
+function initMotion() {
+    const root = document.documentElement;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    splitHeadings();
+
+    const revealables = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (reduced || !('IntersectionObserver' in window)) {
+        revealables.forEach(element => element.classList.add('is-in'));
+    } else {
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+            });
+        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+
+        revealables.forEach(element => observer.observe(element));
+    }
+
+    // 指针高光坐标写入 CSS 变量，卡片背景据此绘制光斑。
+    if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.addEventListener('pointermove', event => {
+            const card = event.target.closest?.('.card');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+        }, { passive: true });
+    }
+
+    root.classList.add('motion-ready');
+}
+
+// 顶栏滚动后出现分隔线。
+function initTopbar() {
+    const topbar = document.querySelector('.topbar');
+    if (!topbar) return;
+
+    const update = () => topbar.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+}
+
+// ───────────── 语言 ─────────────
 // 页面中的简体中文是每个绑定的初始值，JSON 只提供译文。
+
 (() => {
     const sourceLanguage = 'zh-CN';
     const languageTags = { zh: sourceLanguage, 'zh-tw': 'zh-Hant', en: 'en', wyw: 'lzh' };
@@ -196,7 +281,11 @@ function toggleTheme() {
             const pageLanguage = languageTags[language];
             document.documentElement.lang = pageLanguage;
             bindings.forEach((binding, index) => renderBinding(binding, translations[index], pageLanguage));
+            // 译文覆盖标题文本后重新逐字拆分，动画与语言切换可以共存。
+            splitHeadings();
 
+            // 「自动」选项附上当前浏览器语言，宽度随之自适应。
+            // renderBinding 已把选项文本重置为译文，这里直接追加不会累积。
             autoOption.append(` (${options.get(systemLanguage).textContent})`);
             widthProbe.textContent = options.get(preference).textContent;
             select.style.width = `${widthProbe.offsetWidth + 10}px`;
@@ -218,3 +307,12 @@ function toggleTheme() {
         void showLanguage(select.value);
     });
 })();
+
+// ───────────── 启动 ─────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+    bindThemeControl();
+    initThemeDisplay();
+    initMotion();
+    initTopbar();
+});
