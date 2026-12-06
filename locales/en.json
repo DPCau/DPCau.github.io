@@ -29,5 +29,8 @@
     "bilibili_label": "Bilibili:",
     "github_label": "GitHub:",
     "internal_links": "Internal Links",
-    "external_links": "External Links"
+    "external_links": "External Links",
+    "uestc_open_admission_info": "UESTC Open Admission Info",
+    "admission_info_desc": "Links to external websites, not operated by this site, for reference only",
+    "enter_uestc_open_admission_info": "Enter"
 }
