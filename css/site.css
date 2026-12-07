@@ -365,84 +365,166 @@ svg {
     backdrop-filter: saturate(180%) blur(16px);
 }
 
+/* 面板以同一颗球体表现两个模式：标准模式有轨迹，减弱模式静止。 */
+.motion-picker {
+    position: relative;
+    flex: none;
+    margin-left: auto;
+    z-index: 2;
+}
+
 .motion-toggle {
     appearance: none;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    flex: none;
-    margin-left: auto;
-    padding: 0 13px 0 8px;
-    color: var(--text-2);
-    font: 500 .84rem var(--font-sans);
+    padding: 3px 11px 3px 4px;
+    color: var(--text);
+    font: 550 .85rem var(--font-sans);
     white-space: nowrap;
     cursor: pointer;
-    transition: color .2s, border-color .2s, background-color .2s;
 }
 
-.motion-toggle:hover {
-    color: var(--text);
-    background-color: var(--glass-strong);
+.motion-toggle:hover,
+.motion-toggle[aria-expanded="true"] {
+    background: var(--glass-strong);
     border-color: var(--hairline-strong);
 }
 
-.motion-toggle:focus-visible {
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px var(--focus-ring);
-}
-
-.motion-track {
-    position: relative;
-    flex: none;
-    width: 32px;
-    height: 18px;
-    border-radius: var(--radius-pill);
-    background-color: var(--text-3);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .2);
-}
-
-.motion-track::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 14px;
-    height: 14px;
+.motion-symbol {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .27);
-    transition: transform .22s var(--ease-out);
+    color: var(--cta-text);
+    background: var(--cta-bg);
 }
 
-.motion-toggle[aria-checked="true"] {
+.motion-symbol svg { width: 21px; height: 21px; }
+.motion-chevron { width: 13px; height: 13px; color: var(--text-2); }
+.motion-toggle[aria-expanded="true"] .motion-chevron { transform: rotate(180deg); }
+
+.motion-pause,
+.motion-reduce-label,
+html[data-motion="reduce"] :is(.motion-orbit, .motion-full-label) { display: none; }
+
+html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: inline; }
+
+.motion-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: min(322px, calc(100vw - 28px));
+    min-width: 0;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 48px 12px 8px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-lg);
     color: var(--text);
-    border-color: color-mix(in srgb, var(--accent) 28%, var(--hairline));
+    background: linear-gradient(var(--glass), var(--glass)), var(--bg);
+    box-shadow: var(--shadow-sm), var(--shadow-lg);
 }
 
-.motion-toggle[aria-checked="true"] .motion-track {
-    background: linear-gradient(115deg, var(--link), var(--accent-2));
+.motion-legend {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    padding: 0;
+    font-size: .98rem;
+    font-weight: 650;
+    letter-spacing: -.02em;
 }
 
-.motion-toggle[aria-checked="true"] .motion-track::after {
-    transform: translateX(14px);
-    /* 滑块上的暂停刻线与位置同时标识开启状态。 */
-    background: linear-gradient(var(--link), var(--link)) 5px center / 1.5px 6px no-repeat,
-        linear-gradient(var(--link), var(--link)) 8px center / 1.5px 6px no-repeat, #fff;
+.motion-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.motion-option { position: relative; display: block; cursor: pointer; }
+.motion-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
+
+.motion-tile {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 13px;
+    background: var(--glass);
+}
+
+.motion-preview { display: block; width: 100%; height: auto; }
+.motion-caption,
+.motion-system-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 8px;
+    line-height: 1.35;
+    font-size: .8rem;
+    font-weight: 550;
+}
+
+.motion-check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    border: 1px solid var(--text-3);
+    border-radius: 50%;
+}
+
+.motion-option:hover .motion-tile { border-color: var(--text-2); }
+.motion-option input:checked + .motion-tile {
+    border-color: var(--link);
+    box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.motion-option input:checked + span .motion-check {
+    background-color: var(--link);
+    border-color: var(--link);
+}
+
+.motion-option input:checked + span .motion-check::before {
+    content: "";
+    width: 8px;
+    height: 5px;
+    margin-top: -2px;
+    border: solid var(--bg);
+    border-width: 0 0 1.6px 1.6px;
+    transform: rotate(-45deg);
+}
+
+.motion-option input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.motion-system {
+    margin-top: 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--hairline);
+}
+
+.motion-system-row {
+    min-height: 38px;
+    gap: 8px;
+    border-radius: 9px;
+    font-weight: 500;
+}
+
+.motion-system-row svg { width: 17px; height: 17px; color: var(--text-2); }
+.motion-system:hover .motion-system-row { background-color: var(--glass-strong); }
 
 @media (forced-colors: active) {
-    .motion-track {
-        outline: 1px solid ButtonText;
-    }
-
-    .motion-track::after {
-        forced-color-adjust: none;
-        background: ButtonText;
-    }
-
-    .motion-toggle[aria-checked="true"] .motion-track::after {
-        background: Highlight;
-    }
+    .motion-option input:checked + span .motion-check { border: 2px solid Highlight; }
+    .motion-option input:checked + span .motion-check::before { border-color: Highlight; }
+    .motion-symbol { border: 1px solid ButtonText; }
 }
 
 /* ───────────── 语言切换（原生下拉 + 玻璃胶囊） ───────────── */
@@ -1420,6 +1502,14 @@ html.no-js [data-reveal] {
 }
 
 @media (max-width: 560px) {
+    .motion-picker { position: static; }
+    .motion-panel {
+        top: calc(100% + 6px);
+        left: auto;
+        right: 14px;
+        max-height: calc(100dvh - 110px);
+    }
+
     .topbar {
         flex-wrap: wrap;
     }

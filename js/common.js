@@ -132,11 +132,12 @@ const motionPreference = (() => {
     const navigation = document.createElement('style');
     navigation.textContent = '@view-transition { navigation: auto; }';
     let saved = localStorage.getItem(storageKey);
-    let control;
+    let options = [];
 
     function apply() {
         const reduced = saved === 'true' || (saved !== 'false' && system.matches);
-        control?.setAttribute('aria-checked', String(reduced));
+        const preference = saved === 'true' ? 'reduce' : saved === 'false' ? 'full' : 'auto';
+        options.forEach(option => { option.checked = option.value === preference; });
         const mode = reduced ? 'reduce' : 'full';
         if (root.dataset.motion === mode) return;
 
@@ -163,15 +164,45 @@ const motionPreference = (() => {
     return {
         get reduced() { return root.dataset.motion === 'reduce'; },
         bind() {
-            control = document.getElementById('motion-toggle');
-            if (!control) return;
+            const picker = document.querySelector('.motion-picker');
+            if (!picker) return;
+            const trigger = picker.querySelector('#motion-toggle');
+            const panel = picker.querySelector('#motion-panel');
+            options = Array.from(panel.querySelectorAll('[name="motion-mode"]'));
+
+            function setOpen(open, restoreFocus = false) {
+                panel.hidden = !open;
+                trigger.setAttribute('aria-expanded', String(open));
+                if (open) options.find(option => option.checked)?.focus({ preventScroll: true });
+                else if (restoreFocus) trigger.focus({ preventScroll: true });
+            }
+
             apply();
-            control.hidden = false;
-            control.addEventListener('click', () => {
-                saved = String(root.dataset.motion !== 'reduce');
-                localStorage.setItem(storageKey, saved);
+            picker.hidden = false;
+            trigger.addEventListener('click', () => setOpen(panel.hidden));
+            panel.addEventListener('change', event => {
+                const option = event.target;
+                if (!options.includes(option)) return;
+                if (option.value === 'auto') {
+                    localStorage.removeItem(storageKey);
+                    saved = null;
+                } else {
+                    saved = String(option.value === 'reduce');
+                    localStorage.setItem(storageKey, saved);
+                }
                 apply();
             });
+            picker.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !panel.hidden) {
+                    event.preventDefault();
+                    setOpen(false, true);
+                }
+            });
+            function closeOutside(event) {
+                if (!panel.hidden && !picker.contains(event.target)) setOpen(false);
+            }
+            document.addEventListener('focusin', closeOutside);
+            document.addEventListener('pointerdown', closeOutside);
         },
     };
 })();
@@ -275,7 +306,8 @@ function initTopbar() {
 (() => {
     const sourceLanguage = 'zh-CN';
     const languageTags = { zh: sourceLanguage, 'zh-tw': 'zh-Hant', en: 'en', wyw: 'lzh' };
-    const localeDirectory = new URL('../locales/', document.currentScript.src);
+    const scriptURL = new URL(document.currentScript.src);
+    const localeDirectory = new URL('../locales/', scriptURL);
     const localeRequests = new Map();
 
     function browserLanguage() {
@@ -285,7 +317,9 @@ function initTopbar() {
 
     function loadLocale(language) {
         if (!localeRequests.has(language)) {
-            const request = fetch(new URL(`${language}.json`, localeDirectory))
+            const localeURL = new URL(`${language}.json`, localeDirectory);
+            localeURL.search = scriptURL.search;
+            const request = fetch(localeURL)
                 .then(async response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const locale = await response.json();
