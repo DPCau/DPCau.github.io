@@ -379,10 +379,10 @@ function initTopbar() {
         const autoOption = options.get('auto');
         const translationNote = document.getElementById('translation-note');
         const bindings = Array.from(document.querySelectorAll('[data-translate-key]'), captureBinding);
-        const widthProbe = document.createElement('div');
-        widthProbe.className = 'language-select-copy';
-        widthProbe.setAttribute('aria-hidden', 'true');
-        select.parentElement.appendChild(widthProbe);
+        const label = document.createElement('span');
+        label.className = 'lang-label';
+        label.setAttribute('aria-hidden', 'true');
+        select.before(label);
         const control = select.closest('.lang');
         const particles = control.querySelector('.lang-particles');
         const main = document.querySelector('main');
@@ -413,6 +413,7 @@ function initTopbar() {
             const selection = ++latestSelection;
             const systemLanguage = browserLanguage();
             const target = preference === 'auto' ? systemLanguage : preference;
+            label.textContent = options.get(preference).textContent;
             clearTimeout(feedbackTimer);
             clearAnimations();
             delete control.dataset.feedback;
@@ -435,8 +436,7 @@ function initTopbar() {
             // 「自动」选项附上当前浏览器语言，宽度随之自适应。
             // renderBinding 已把选项文本重置为译文，这里直接追加不会累积。
             autoOption.append(` (${options.get(systemLanguage).textContent})`);
-            widthProbe.textContent = options.get(preference).textContent;
-            select.style.width = `${widthProbe.offsetWidth + 10}px`;
+            label.textContent = options.get(preference).textContent;
             translationNote.hidden = language !== 'en';
             main.removeAttribute('aria-busy');
             delete control.dataset.feedback;
