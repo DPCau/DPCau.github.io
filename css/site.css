@@ -350,6 +350,7 @@ svg {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-inline-size: 0;
 }
 
 /* 顶栏偏好控件共用高度、玻璃表面和描边。 */
@@ -532,6 +533,8 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     position: relative;
     display: inline-flex;
     align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 14rem;
     transition: border-color .3s var(--ease-out), box-shadow .3s var(--ease-out),
         background-color .6s var(--ease-out);
 }
@@ -619,25 +622,40 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
 }
 
 .lang-select,
-.language-select-copy {
+.lang-label {
     font-family: inherit;
     font-size: .88rem;
     font-weight: 500;
-    padding: 0 30px 0 34px;
+    padding: 0 40px 0 34px;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
 }
 
 .lang-select {
     appearance: none;
     -webkit-appearance: none;
     height: 100%;
-    min-width: 0;
     border: 0;
     border-radius: inherit;
     background: transparent;
     color: var(--text);
     cursor: pointer;
     outline: none;
-    text-overflow: ellipsis;
+    max-inline-size: 100%;
+}
+
+/* 由当前选项文字决定胶囊宽度；原生控件覆盖整个点击区域。 */
+.lang-label {
+    visibility: hidden;
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.lang-label + .lang-select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
 }
 
 .lang-select option {
@@ -645,21 +663,12 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     background: #ffffff;
 }
 
-/* common.js 用它测量文字宽度，字体与内边距必须与 .lang-select 一致 */
-.language-select-copy {
-    position: absolute;
-    left: 0;
-    top: 0;
-    visibility: hidden;
-    white-space: nowrap;
-    pointer-events: none;
-}
-
 /* ───────────── 外观切换（分段控件） ───────────── */
 .segmented {
     --seg-index: 0;
     position: relative;
     display: grid;
+    flex: none;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
     padding: 3px;
@@ -1526,8 +1535,8 @@ html.no-js [data-reveal] {
 
 @media (max-width: 420px) {
     .lang-select,
-    .language-select-copy {
-        padding: 0 26px 0 30px;
+    .lang-label {
+        padding: 0 36px 0 30px;
         font-size: .84rem;
     }
 }
