@@ -27,25 +27,30 @@ function isDarkActive() {
     return document.documentElement.classList.contains('dark-theme');
 }
 
-// 把当前模式同步到分段控件与 aria。
+// 把当前模式同步到外观弹出面板与 aria。
 function syncThemeUi() {
     const mode = themeMode();
-    const root = document.documentElement;
 
-    const buttons = document.querySelectorAll('[data-theme-mode]');
-    const index = { auto: 0, light: 1, dark: 2 }[mode];
-    buttons.forEach(button => {
-        const selected = button.dataset.themeMode === mode;
-        button.setAttribute('aria-checked', String(selected));
-        button.tabIndex = selected ? 0 : -1;
+    document.querySelectorAll('#theme-panel [name="theme-mode"]').forEach(option => {
+        option.checked = option.value === mode;
     });
-
-    const segmented = document.querySelector('.segmented');
-    if (segmented) segmented.style.setProperty('--seg-index', String(index));
 
     document.dispatchEvent(new CustomEvent('themechange', {
         detail: { mode, dark: isDarkActive() },
     }));
+}
+
+function applyThemeFromStorage() {
+    const saved = localStorage.getItem('theme');
+    const mode = saved === 'light' || saved === 'dark' ? saved : 'auto';
+    const root = document.documentElement;
+    const dark = mode === 'dark'
+        || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    root.dataset.theme = mode;
+    root.classList.toggle('dark-theme', dark);
+    root.classList.toggle('light-theme', !dark);
+    syncThemeUi();
 }
 
 // 只有在 auto 模式下才跟随系统外观变化。
@@ -65,6 +70,14 @@ function updateThemeDisplay(theme) {
 function initThemeDisplay() {
     const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     darkModeMediaQuery.addEventListener('change', updateThemeBySystem);
+    window.addEventListener('storage', event => {
+        if (event.storageArea !== localStorage || (event.key !== 'theme' && event.key !== null)) return;
+        applyThemeFromStorage();
+    });
+    window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        applyThemeFromStorage();
+    });
     syncThemeUi();
 }
 
@@ -89,37 +102,42 @@ function toggleTheme() {
     setTheme(next);
 }
 
-// 分段控件：点击选择，方向键在三项之间移动。
+// 外观弹出面板：与动效面板一致的开关、单选、Esc 关闭与外部点击关闭。
 function bindThemeControl() {
-    const segmented = document.querySelector('.segmented');
-    if (!segmented) return;
+    const picker = document.querySelector('.theme-picker');
+    if (!picker) return;
+    const trigger = picker.querySelector('#themeToggle');
+    const panel = picker.querySelector('#theme-panel');
+    if (!trigger || !panel) return;
 
-    const order = ['auto', 'light', 'dark'];
-    const buttons = Array.from(segmented.querySelectorAll('[data-theme-mode]'));
-    if (!buttons.length) return;
+    const options = Array.from(panel.querySelectorAll('[name="theme-mode"]'));
+    if (!options.length) return;
 
-    segmented.addEventListener('click', event => {
-        const button = event.target.closest('[data-theme-mode]');
-        if (button) setTheme(button.dataset.themeMode);
-    });
-
-    segmented.addEventListener('keydown', event => {
-        const current = buttons.indexOf(document.activeElement);
-        if (current === -1) return;
-
-        let next = -1;
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (current + 1) % order.length;
-        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + order.length) % order.length;
-        else if (event.key === 'Home') next = 0;
-        else if (event.key === 'End') next = order.length - 1;
-        if (next === -1) return;
-
-        event.preventDefault();
-        setTheme(order[next]);
-        buttons[next].focus();
-    });
+    function setOpen(open, restoreFocus = false) {
+        panel.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+        if (open) options.find(option => option.checked)?.focus({ preventScroll: true });
+        else if (restoreFocus) trigger.focus({ preventScroll: true });
+    }
 
     syncThemeUi();
+    picker.hidden = false;
+    trigger.addEventListener('click', () => setOpen(panel.hidden));
+    panel.addEventListener('change', event => {
+        const option = event.target;
+        if (options.includes(option)) setTheme(option.value);
+    });
+    picker.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !panel.hidden) {
+            event.preventDefault();
+            setOpen(false, true);
+        }
+    });
+    function closeOutside(event) {
+        if (!panel.hidden && !picker.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('pointerdown', closeOutside);
 }
 
 // ───────────── 细节动效 ─────────────

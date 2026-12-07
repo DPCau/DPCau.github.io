@@ -355,8 +355,8 @@ svg {
 
 /* 顶栏偏好控件共用高度、玻璃表面和描边。 */
 .motion-toggle,
-.lang,
-.segmented {
+.theme-toggle,
+.lang {
     height: 36px;
     border: 1px solid var(--hairline);
     border-radius: var(--radius-pill);
@@ -366,15 +366,20 @@ svg {
     backdrop-filter: saturate(180%) blur(16px);
 }
 
-/* 面板以同一颗球体表现两个模式：标准模式有轨迹，减弱模式静止。 */
-.motion-picker {
+/* 面板以同一套弹出卡片呈现动效与外观偏好，保持顶栏紧凑。 */
+.motion-picker,
+.theme-picker {
     position: relative;
     flex: none;
-    margin-left: auto;
     z-index: 2;
 }
 
-.motion-toggle {
+.motion-picker {
+    margin-left: auto;
+}
+
+.motion-toggle,
+.theme-toggle {
     appearance: none;
     display: inline-flex;
     align-items: center;
@@ -384,15 +389,17 @@ svg {
     font: 550 .85rem var(--font-sans);
     white-space: nowrap;
     cursor: pointer;
+    transition: border-color .3s var(--ease-out), background-color .6s var(--ease-out);
 }
 
-.motion-toggle:hover,
-.motion-toggle[aria-expanded="true"] {
+:is(.motion-toggle, .theme-toggle):hover,
+:is(.motion-toggle, .theme-toggle)[aria-expanded="true"] {
     background: var(--glass-strong);
     border-color: var(--hairline-strong);
 }
 
-.motion-symbol {
+.motion-symbol,
+.theme-symbol {
     display: grid;
     place-items: center;
     width: 26px;
@@ -403,8 +410,11 @@ svg {
 }
 
 .motion-symbol svg { width: 21px; height: 21px; }
-.motion-chevron { width: 13px; height: 13px; color: var(--text-2); }
-.motion-toggle[aria-expanded="true"] .motion-chevron { transform: rotate(180deg); }
+.theme-symbol svg { width: 17px; height: 17px; }
+.motion-chevron,
+.theme-chevron { width: 13px; height: 13px; color: var(--text-2); transition: transform .3s var(--ease-out); }
+.motion-toggle[aria-expanded="true"] .motion-chevron,
+.theme-toggle[aria-expanded="true"] .theme-chevron { transform: rotate(180deg); }
 
 .motion-pause,
 .motion-reduce-label,
@@ -412,7 +422,19 @@ html[data-motion="reduce"] :is(.motion-orbit, .motion-full-label) { display: non
 
 html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: inline; }
 
-.motion-panel {
+.theme-moon,
+.theme-dark-label,
+html.dark-theme :is(.theme-sun, .theme-light-label) { display: none; }
+
+html.dark-theme :is(.theme-moon, .theme-dark-label) { display: inline; }
+
+@media (prefers-color-scheme: dark) {
+    html:not(.light-theme) :is(.theme-sun, .theme-light-label) { display: none; }
+    html:not(.light-theme) :is(.theme-moon, .theme-dark-label) { display: inline; }
+}
+
+.motion-panel,
+.theme-panel {
     position: absolute;
     top: calc(100% + 10px);
     left: 0;
@@ -429,7 +451,13 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     box-shadow: var(--shadow-sm), var(--shadow-lg);
 }
 
-.motion-legend {
+.theme-panel {
+    left: auto;
+    right: 0;
+}
+
+.motion-legend,
+.theme-legend {
     position: absolute;
     top: 14px;
     left: 16px;
@@ -439,9 +467,11 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     letter-spacing: -.02em;
 }
 
-.motion-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.motion-option { position: relative; display: block; cursor: pointer; }
-.motion-option input {
+.motion-modes,
+.theme-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.motion-option,
+.theme-option { position: relative; display: block; cursor: pointer; }
+:is(.motion-option, .theme-option) input {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -449,7 +479,8 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     clip-path: inset(50%);
 }
 
-.motion-tile {
+.motion-tile,
+.theme-tile {
     display: block;
     overflow: hidden;
     border: 1px solid var(--hairline-strong);
@@ -457,9 +488,12 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     background: var(--glass);
 }
 
-.motion-preview { display: block; width: 100%; height: auto; }
+.motion-preview,
+.theme-preview { display: block; width: 100%; height: auto; }
 .motion-caption,
-.motion-system-row {
+.motion-system-row,
+.theme-caption,
+.theme-system-row {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -469,7 +503,8 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     font-weight: 550;
 }
 
-.motion-check {
+.motion-check,
+.theme-check {
     display: grid;
     flex: none;
     place-items: center;
@@ -480,18 +515,18 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     border-radius: 50%;
 }
 
-.motion-option:hover .motion-tile { border-color: var(--text-2); }
-.motion-option input:checked + .motion-tile {
+:is(.motion-option, .theme-option):hover :is(.motion-tile, .theme-tile) { border-color: var(--text-2); }
+:is(.motion-option, .theme-option) input:checked + :is(.motion-tile, .theme-tile) {
     border-color: var(--link);
     box-shadow: inset 0 0 0 1px var(--link);
 }
 
-.motion-option input:checked + span .motion-check {
+:is(.motion-option, .theme-option) input:checked + span :is(.motion-check, .theme-check) {
     background-color: var(--link);
     border-color: var(--link);
 }
 
-.motion-option input:checked + span .motion-check::before {
+:is(.motion-option, .theme-option) input:checked + span :is(.motion-check, .theme-check)::before {
     content: "";
     width: 8px;
     height: 5px;
@@ -501,31 +536,33 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     transform: rotate(-45deg);
 }
 
-.motion-option input:focus-visible + span {
+:is(.motion-option, .theme-option) input:focus-visible + span {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-.motion-system {
+.motion-system,
+.theme-system {
     margin-top: 10px;
     padding-top: 4px;
     border-top: 1px solid var(--hairline);
 }
 
-.motion-system-row {
+.motion-system-row,
+.theme-system-row {
     min-height: 38px;
     gap: 8px;
     border-radius: 9px;
     font-weight: 500;
 }
 
-.motion-system-row svg { width: 17px; height: 17px; color: var(--text-2); }
-.motion-system:hover .motion-system-row { background-color: var(--glass-strong); }
+:is(.motion-system-row, .theme-system-row) svg { width: 17px; height: 17px; color: var(--text-2); }
+:is(.motion-system, .theme-system):hover :is(.motion-system-row, .theme-system-row) { background-color: var(--glass-strong); }
 
 @media (forced-colors: active) {
-    .motion-option input:checked + span .motion-check { border: 2px solid Highlight; }
-    .motion-option input:checked + span .motion-check::before { border-color: Highlight; }
-    .motion-symbol { border: 1px solid ButtonText; }
+    :is(.motion-option, .theme-option) input:checked + span :is(.motion-check, .theme-check) { border: 2px solid Highlight; }
+    :is(.motion-option, .theme-option) input:checked + span :is(.motion-check, .theme-check)::before { border-color: Highlight; }
+    :is(.motion-symbol, .theme-symbol) { border: 1px solid ButtonText; }
 }
 
 /* ───────────── 语言切换（原生下拉 + 玻璃胶囊） ───────────── */
@@ -533,6 +570,7 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
     position: relative;
     display: inline-flex;
     align-items: center;
+    flex: 0 1 auto;
     min-inline-size: 0;
     max-inline-size: 14rem;
     transition: border-color .3s var(--ease-out), box-shadow .3s var(--ease-out),
@@ -661,74 +699,6 @@ html[data-motion="reduce"] :is(.motion-pause, .motion-reduce-label) { display: i
 .lang-select option {
     color: #1d1d1f;
     background: #ffffff;
-}
-
-/* ───────────── 外观切换（分段控件） ───────────── */
-.segmented {
-    --seg-index: 0;
-    position: relative;
-    display: grid;
-    flex: none;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: center;
-    padding: 3px;
-    transition: border-color .3s var(--ease-out), background-color .6s var(--ease-out);
-}
-
-.segmented:hover {
-    border-color: var(--hairline-strong);
-}
-
-.segmented-thumb {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / 3);
-    border-radius: var(--radius-pill);
-    background: var(--glass-strong);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .16), 0 8px 18px -8px rgba(0, 0, 0, .28);
-    transform: translate3d(calc(var(--seg-index) * 100%), 0, 0);
-    transition: transform .55s var(--ease-spring), background-color .6s var(--ease-out);
-    pointer-events: none;
-}
-
-.seg {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 100%;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: none;
-    color: var(--text-3);
-    font-family: inherit;
-    font-size: .84rem;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color .35s var(--ease-out);
-}
-
-.seg svg {
-    width: 16px;
-    height: 16px;
-}
-
-.seg:hover {
-    color: var(--text-2);
-}
-
-.seg[aria-checked="true"] {
-    color: var(--text);
-}
-
-.seg:focus-visible {
-    outline-offset: 1px;
 }
 
 /* ───────────── 主体版式 ───────────── */
@@ -1484,14 +1454,6 @@ html.no-js [data-reveal] {
         gap: 8px;
     }
 
-    .seg {
-        padding: 0 10px;
-    }
-
-    .seg-label {
-        display: none;
-    }
-
     .profile-cta {
         width: 100%;
     }
@@ -1511,8 +1473,10 @@ html.no-js [data-reveal] {
 }
 
 @media (max-width: 560px) {
-    .motion-picker { position: static; }
-    .motion-panel {
+    .motion-picker,
+    .theme-picker { position: static; }
+    .motion-panel,
+    .theme-panel {
         top: calc(100% + 6px);
         left: auto;
         right: 14px;

@@ -37,8 +37,8 @@
     "copy_email_error": "複製失敗，請手動複製電子郵件地址。",
     "translation_note": "此頁使用 AI 翻譯。",
     "translation_original": "查看簡體中文原文",
-    "theme_auto": "自動",
     "theme_light": "淺色",
     "theme_dark": "深色",
-    "hero_lede_index": "常用地址集中於此，隨時可達。"
+    "hero_lede_index": "常用地址集中於此，隨時可達。",
+    "theme_title": "外觀"
 }
