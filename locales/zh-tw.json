@@ -40,5 +40,9 @@
     "theme_light": "淺色",
     "theme_dark": "深色",
     "hero_lede_index": "常用地址集中於此，隨時可達。",
-    "theme_title": "外觀"
+    "theme_title": "外觀",
+    "open_source_projects": "開源項目",
+    "islet_pet": "Islet Pet · 島寵",
+    "enter_islet_pet": "查看倉庫",
+    "islet_pet_desc": "在 Mac 頂部看 AI 工作進度，需要你選方案或確認權限時，展開動態島就能處理。"
 }

@@ -40,5 +40,9 @@
     "theme_light": "Light",
     "theme_dark": "Dark",
     "hero_lede_index": "Every address worth keeping, in one quiet place.",
-    "theme_title": "Appearance"
+    "theme_title": "Appearance",
+    "open_source_projects": "Open Source Projects",
+    "islet_pet": "Islet Pet",
+    "enter_islet_pet": "View Repository",
+    "islet_pet_desc": "See AI task progress at the top of your Mac, and handle questions and permission requests by expanding the Dynamic Island."
 }
