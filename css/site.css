@@ -1327,57 +1327,6 @@ a.row-value:hover {
     color: var(--link);
 }
 
-.row-tools {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex: none;
-}
-
-.copy-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 34px;
-    padding: 0 14px;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--hairline);
-    background: color-mix(in srgb, var(--text) 7%, transparent);
-    color: var(--text);
-    font-family: inherit;
-    font-size: .86rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color .35s var(--ease-out), color .35s var(--ease-out),
-        transform .5s var(--ease-spring), border-color .35s var(--ease-out);
-}
-
-.copy-btn svg {
-    width: 15px;
-    height: 15px;
-}
-
-.copy-btn:hover {
-    background: var(--text);
-    color: var(--bg);
-    border-color: transparent;
-}
-
-.copy-btn:active {
-    transform: scale(.95);
-}
-
-.copy-btn.copied {
-    background: #2fb46a;
-    border-color: transparent;
-    color: #fff;
-}
-
-.copy-error {
-    font-size: .84rem;
-    color: var(--warn);
-}
-
 /* ───────────── AI 翻译提示 ───────────── */
 .translation-note {
     margin-top: clamp(28px, 5vh, 44px);
@@ -1465,11 +1414,6 @@ html.no-js [data-reveal] {
     .row {
         flex-wrap: wrap;
     }
-
-    .row-tools {
-        width: 100%;
-        padding-left: 56px;
-    }
 }
 
 @media (max-width: 560px) {
@@ -1551,7 +1495,7 @@ html[data-motion="reduce"] :is([data-reveal], .char) {
 
 html[data-motion="reduce"] :is([data-reveal], .char, .orb, .brand-mark, .pill-link,
     .lang-chevron, .profile-cta, .profile-cta-ring, .profile-cta-arrow, .card,
-    .card-icon, .card-link, .card-link svg, .avatar, .row, .copy-btn) {
+    .card-icon, .card-link, .card-link svg, .avatar, .row) {
     transform: none;
     will-change: auto;
 }
