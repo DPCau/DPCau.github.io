@@ -1,5 +1,5 @@
 {
-    "page_title_index": "Address Page",
+    "page_title_index": "Open Source Learning",
     "personal_page": "Personal Page",
     "cloud_disk": "Cloud Disk",
     "enter_disk": "Enter",
@@ -15,6 +15,7 @@
     "network_security_desc": "Review materials for the final exam of Network Security attack and defense at the UESTC, including printed PowerPoint materials for the open-book final exam",
     "contact_title": "Contact Information",
     "page_title_about": "About",
+    "about_tab_title": "About · dpcau开源学习",
     "back_btn": "Back",
     "github_label": "GitHub:",
     "internal_links": "Internal Links",
@@ -34,7 +35,7 @@
     "translation_original": "Read the original in Simplified Chinese",
     "theme_light": "Light",
     "theme_dark": "Dark",
-    "hero_lede_index": "Every address worth keeping, in one quiet place.",
+    "hero_lede_index": "Read open source code and build your own projects.",
     "theme_title": "Appearance",
     "open_source_projects": "Open Source Projects",
     "islet_pet": "Islet Pet",

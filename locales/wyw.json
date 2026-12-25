@@ -1,5 +1,5 @@
 {
-    "page_title_index": "發址頁",
+    "page_title_index": "開源之學",
     "personal_page": "個家之址",
     "cloud_disk": "網盤之址",
     "enter_disk": "入盤",
@@ -14,6 +14,7 @@
     "cloud_disk_desc": "私之雲存",
     "network_security_desc": "電子科大網安攻防科期末溫習之資，備期末開試列印之材",
     "page_title_about": "關於",
+    "about_tab_title": "關於 · dpcau开源学习",
     "contact_title": "信址",
     "back_btn": "返",
     "github_label": "GitHub：",
@@ -34,7 +35,7 @@
     "translation_original": "閱簡體中文原文",
     "theme_light": "晝",
     "theme_dark": "夜",
-    "hero_lede_index": "常往之址咸聚於此，隨時可達。",
+    "hero_lede_index": "讀開源之碼，躬行以習之。",
     "theme_title": "明晦",
     "open_source_projects": "開源之業",
     "islet_pet": "Islet Pet · 島寵",

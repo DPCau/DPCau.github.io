@@ -1,5 +1,5 @@
 {
-    "page_title_index": "地址發佈頁",
+    "page_title_index": "開源學習",
     "personal_page": "個人主頁",
     "cloud_disk": "網盤地址：",
     "enter_disk": "進入網盤",
@@ -14,6 +14,7 @@
     "cloud_disk_desc": "私有的雲存儲空間",
     "network_security_desc": "電子科技大學網路安全攻防期末複習資料，包含期末開卷ppt列印材料",
     "page_title_about": "關於",
+    "about_tab_title": "關於 · dpcau开源学习",
     "contact_title": "聯繫方式",
     "back_btn": "返回",
     "github_label": "GitHub：",
@@ -34,7 +35,7 @@
     "translation_original": "查看簡體中文原文",
     "theme_light": "淺色",
     "theme_dark": "深色",
-    "hero_lede_index": "常用地址集中於此，隨時可達。",
+    "hero_lede_index": "讀開源程式碼，動手做專案。",
     "theme_title": "外觀",
     "open_source_projects": "開源項目",
     "islet_pet": "Islet Pet · 島寵",
